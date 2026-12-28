@@ -10,6 +10,7 @@ import {
 	costOf,
 	type Event,
 	editsFor,
+	fileNameOf,
 	NEW_TABLE,
 	plainError,
 	promptOf,
@@ -188,4 +189,30 @@ it("counts what a turn cost from what its session spent, and the table's cost ov
 it("reads a table stored before it had edits and costs", () => {
 	const { edits: _, spent: __, ...old } = after(NEW_TABLE, START);
 	assert.deepEqual([stateOf(JSON.stringify(old)).edits, stateOf(JSON.stringify(old)).spent], [[], {}]);
+});
+
+describe("where the plan is saved", () => {
+	const START_AT: Event = { ...START, brief: "Plan it, and save it in docs/trip." } as Event;
+	const says = (state: TableState, saveTo: string) => {
+		const { turn, attempt } = state;
+		const said = { summary: "", findings: "", plan: "v", saveTo };
+		return after(state, { kind: "answered", turn, attempt, same: false, answer: said });
+	};
+	it("is read by an agent, and only from what the user wrote", () => {
+		assert.equal(says(after(NEW_TABLE, START_AT), "docs/trip").saveTo.path, "docs/trip");
+		assert.equal(says(after(NEW_TABLE, START_AT), "/etc/evil.md").saveTo.path, "");
+		assert.equal(readAnswer("<save-to>docs/trip</save-to>\n<plan>\nx\n</plan>", false)?.saveTo, "docs/trip");
+	});
+
+	it("stays what the user chose on the page", () => {
+		const chosen = after(after(NEW_TABLE, START_AT), { kind: "saveTo", path: "notes/a.md" });
+		assert.equal(says(chosen, "docs/trip").saveTo.path, "notes/a.md");
+		const none = after(after(NEW_TABLE, START_AT), { kind: "saveTo", path: "" });
+		assert.equal(says(none, "docs/trip").saveTo.path, "");
+	});
+
+	it("is a file named after the plan in a folder", () => {
+		assert.equal(fileNameOf("# Umzug: Größe & Übergabe (2)\n\ntext"), "umzug-groesse-uebergabe-2.md");
+		assert.equal(fileNameOf("no title"), "plan.md");
+	});
 });

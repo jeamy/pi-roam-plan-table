@@ -11,7 +11,7 @@ In Pi Roam on the Plugins page › **Add plugin**, or in a terminal:
 pi-roam plugin install git:github.com/jeamy/pi-roam-plan-table
 ```
 
-Add `@v0.4.1` to stay on that version. A plugin's server part runs with access to all data of your Pi: only install what
+Add `@v0.5.0` to stay on that version. A plugin's server part runs with access to all data of your Pi: only install what
 you trust.
 
 ## How it works
@@ -34,6 +34,10 @@ its own.
   "Findings" what they did about it.
 - **Edit:** you write the next version yourself, while no agent works. Editing an older version brings it back. At its
   next turn every agent sees what you changed.
+- **Save as…:** writes the version shown into a Markdown file on the agents' machine, from their folder (`docs/plan.md`),
+  from `~/` or by a full path; a folder gets a file named after the plan. You need the right to use that machine.
+- **"Save it in docs/xyz":** say so in the brief or to the table, and the plan is saved there once you accept it. The page
+  shows the path before, and you can take it back. A file that isn't the table's own is never replaced without asking.
 - **Show changes:** the difference between a version and the one before.
 - **Pause, go on, try again, skip, another model:** for a turn that hangs or failed.
 - **Cost:** per turn and for the table, by the providers' list prices. With a subscription you pay differently.

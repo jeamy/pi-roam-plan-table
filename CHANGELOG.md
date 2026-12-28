@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0]
+
+- **Save as…** writes a version of the plan into a Markdown file where the agents work. The version accepted later is
+  saved there too.
+- Say in the brief or to the table where the plan is to be saved ("save it in docs/xyz"), and it is once you accept it.
+- A file that isn't the table's own is never replaced without asking.
+
 ## [0.4.1]
 
 - The number of agents (2 to 6) is chosen beside the rounds (1 to 10); both start as you chose them last.

@@ -50,6 +50,11 @@ export type TableState = {
 	readonly turns: readonly Turn[];
 	readonly notes: readonly Note[];
 	readonly edits: readonly Edit[];
+	/** Where the accepted plan is to be saved, as the user wrote it; `byHand`: set on the page, so no agent changes it. */
+	readonly saveTo: { readonly path: string; readonly byHand: boolean };
+	/** The last save, and why the one at accepting failed (`exists`: another file is there). */
+	readonly saved: { readonly path: string; readonly version: number } | null;
+	readonly saveError: string;
 	/** Dollars spent by session, those of replaced agents too. */
 	readonly spent: Readonly<Record<string, number>>;
 	/** The place the seats' sessions are in, empty until the first turn. */
@@ -72,6 +77,9 @@ export const NEW_TABLE: TableState = {
 	turns: [],
 	notes: [],
 	edits: [],
+	saveTo: { path: "", byHand: false },
+	saved: null,
+	saveError: "",
 	spent: {},
 	place: "",
 	startedBy: "",
@@ -86,6 +94,8 @@ export type Answer = {
 	readonly findings: string;
 	/** The whole new text; `undefined`: the plan stays as it is. */
 	readonly plan: string | undefined;
+	/** Where the agent read that the user wants the plan saved. */
+	readonly saveTo?: string | undefined;
 };
 
 /** `turn` and `attempt` name the turn an outcome belongs to: one that comes late changes nothing. */
@@ -105,6 +115,9 @@ export type Event =
 	| { readonly kind: "note"; readonly text: string; readonly quote?: string; readonly version?: number }
 	| { readonly kind: "edit"; readonly base: number }
 	| { readonly kind: "spent"; readonly session: string; readonly total: number }
+	| { readonly kind: "saveTo"; readonly path: string }
+	| { readonly kind: "saved"; readonly path: string; readonly version: number }
+	| { readonly kind: "saveFailed"; readonly error: string }
 	| { readonly kind: "pause" }
 	| { readonly kind: "resume" }
 	| { readonly kind: "skip" }
@@ -160,7 +173,9 @@ export function reduce(state: TableState, event: Event, now: number): TableState
 			if (!isCurrent(state, event)) return undefined;
 			const wrote = event.answer.plan !== undefined && !event.same;
 			const version = state.versions + (wrote ? 1 : 0);
-			return passOn(ended(wrote ? "wrote" : "unchanged", version, event.answer), version);
+			const next = passOn(ended(wrote ? "wrote" : "unchanged", version, event.answer), version);
+			const path = event.answer.saveTo ?? "";
+			return !state.saveTo.byHand && isUsersPath(state, path) ? { ...next, saveTo: { path, byHand: false } } : next;
 		}
 		case "failed":
 			return isCurrent(state, event) ? { ...state, phase: "failed", error: event.error } : undefined;
@@ -179,6 +194,12 @@ export function reduce(state: TableState, event: Event, now: number): TableState
 			};
 		case "spent":
 			return { ...state, spent: { ...state.spent, [event.session]: event.total } };
+		case "saveTo":
+			return { ...state, saveTo: { path: event.path, byHand: true }, saveError: "" };
+		case "saved":
+			return { ...state, saved: { path: event.path, version: event.version }, saveError: "" };
+		case "saveFailed":
+			return { ...state, saveError: event.error };
 		case "pause":
 			return state.phase === "running" ? { ...state, phase: "paused" } : undefined;
 		case "resume":
@@ -213,6 +234,27 @@ export function reduce(state: TableState, event: Event, now: number): TableState
 	}
 }
 
+/**
+ * Whether the user themself wrote `path`, in the brief or a note: agents read files and pages of others, whose words must
+ * never choose where something is written.
+ */
+export const isUsersPath = ({ brief, notes }: TableState, path: string) =>
+	path !== "" && path.length <= 1_000 && [brief, ...notes.map(({ text }) => text)].some((text) => text.includes(path));
+
+/** A file's name for `plan`, from its title. */
+export function fileNameOf(plan: string): string {
+	const title = /^#\s+(.+)$/m.exec(plan)?.[1] ?? "";
+	const plain = title
+		.toLowerCase()
+		.replace(/ß/g, "ss")
+		.replace(/[äöü]/g, (letter) => `${{ ä: "a", ö: "o", ü: "u" }[letter]}e`)
+		.normalize("NFKD")
+		.replace(/[^a-z0-9]+/g, "-")
+		.slice(0, 60)
+		.replace(/^-+|-+$/g, "");
+	return `${plain || "plan"}.md`;
+}
+
 /** Whether a person may write the plan now: there is one, and no agent works on it. */
 export const mayEdit = ({ phase, versions }: TableState) => versions > 0 && phase !== "running" && phase !== "setup";
 
@@ -239,7 +281,8 @@ export function readAnswer(text: string, hasPlan: boolean): Answer | undefined {
 	// What an agent says about its turn stands before the plan: the plan itself may show such tags.
 	const head = open === null ? text : text.slice(0, open.index);
 	const part = (name: string) => new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(head)?.[1]?.trim() ?? "";
-	const said = { summary: part("summary"), findings: part("findings") };
+	const saveTo = part("save-to");
+	const said = { summary: part("summary"), findings: part("findings"), ...(saveTo === "" ? {} : { saveTo }) };
 	if (open !== null) {
 		const from = open.index + open[0].length;
 		const plan = close < from ? "" : text.slice(from, close).trim();
@@ -260,6 +303,9 @@ ${
 		: "A list: the assumptions you made and the open questions to the user."
 }
 </findings>
+<save-to>
+Only if the brief or a note of the user says where the finished plan is to be saved: that file or folder, spelled exactly as there. Otherwise leave this part out. The table saves it; don't write the file yourself.
+</save-to>
 <plan>
 The complete plan as Markdown: always the whole text, never a part and never a reference to an earlier version.
 Right under its title, before the first section, stands the plan as one diagram:

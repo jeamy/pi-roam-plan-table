@@ -214,6 +214,34 @@ function Head({ held, state, version }: { held: Held; state: TableState; version
 					</>
 				)}
 			</div>
+			{state.saveError !== "" ? (
+				<div className={styles.problem} role="alert">
+					{t("notSaved", state.saveTo.path)} {state.saveError === "exists" ? t("isThere") : state.saveError}
+				</div>
+			) : (
+				state.saveTo.path !== "" &&
+				phase !== "accepted" && (
+					<div className={styles.row}>
+						<span className={styles.quiet} data-save-to>
+							{t("willSave", state.saveTo.path)}
+						</span>
+						{write !== undefined && (
+							<Button
+								density="compact"
+								hierarchy="tertiary"
+								onClick={() => action.run((ctx) => write.saveTo({ path: "" }, ctx))}
+							>
+								{t("forgetSave")}
+							</Button>
+						)}
+					</div>
+				)
+			)}
+			{state.saved !== null && (
+				<div className={styles.quiet} data-saved={state.saved.version}>
+					✓ {t("savedAt", state.saved.version, state.saved.path)}
+				</div>
+			)}
 			<ErrorLine text={action.error} />
 		</div>
 	);

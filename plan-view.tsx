@@ -5,12 +5,12 @@ import { Button } from "@earendil-works/elanor-react";
 import { int, nul, obj, str, union } from "@earendil-works/pi-roam/v1";
 import { ErrorLine, plugin, useAction, useMessages, usePageSlot } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useEffect, useEffectEvent, useId, useMemo, useState } from "react";
-import { NOTE_MAX, PLAN_MAX, QUOTE_MAX } from "./contract.ts";
+import { NOTE_MAX, PATH_MAX, PLAN_MAX, QUOTE_MAX } from "./contract.ts";
 import { diffLines } from "./diff.ts";
 import { splitGraph } from "./graph.ts";
 import { messages } from "./messages.ts";
 import { planTablePlugin } from "./plugin.ts";
-import { mayEdit, type TableState } from "./rules.ts";
+import { fileNameOf, mayEdit, type TableState } from "./rules.ts";
 import styles from "./table.module.css";
 import { type Held, numbers, type Write } from "./view-types.ts";
 
@@ -40,6 +40,7 @@ export function Plan({ table, held, state, version, onPick }: PlanProps) {
 	const shown = useMemo(() => splitGraph(text ?? ""), [text]);
 	const action = useAction(held);
 	const [draft, setDraft] = usePageSlot(Drafts, table);
+	const [saving, setSaving] = useState(false);
 	const edit = async () => {
 		if (write === undefined || text === undefined) return;
 		if (state.phase === "running" && (await action.run((ctx) => write.pause(ctx))).kind !== "done") return;
@@ -100,7 +101,27 @@ export function Plan({ table, held, state, version, onPick }: PlanProps) {
 						{state.phase === "running" ? t("pauseAndEdit") : t("edit")}
 					</Button>
 				)}
+				{write !== undefined && (
+					<Button
+						aria-expanded={saving}
+						disabled={text === undefined}
+						hierarchy="tertiary"
+						onClick={() => setSaving(!saving)}
+					>
+						{t("saveAs")}
+					</Button>
+				)}
 			</div>
+			{saving && write !== undefined && text !== undefined && (
+				<SaveAs
+					held={held}
+					key={version}
+					onDone={() => setSaving(false)}
+					start={state.saveTo.path || `docs/${fileNameOf(text)}`}
+					version={version}
+					write={write}
+				/>
+			)}
 			<ErrorLine text={error ?? action.error} />
 			{text === undefined || (compared && before === undefined) ? (
 				error === undefined && <p className={styles.quiet}>{t("loading")}</p>
@@ -153,6 +174,67 @@ function usePlans(held: Held, version: number, withBefore: boolean) {
 		};
 	}, [read, version, withBefore, texts]);
 	return { texts, error: action.error };
+}
+
+type SaveAsProps = { held: Held; write: Write; version: number; start: string; onDone: () => void };
+
+/** Asks for a file or folder and saves the version there; another file in its place only after a second press. */
+function SaveAs({ held, write, version, start, onDone }: SaveAsProps) {
+	const { t } = useMessages(messages);
+	const id = useId();
+	const action = useAction(held);
+	const [path, setPath] = useState(start);
+	const [there, setThere] = useState<string>();
+	const save = async (overwrite: boolean) => {
+		const result = await action.run((ctx) => write.save({ version, path: path.trim(), overwrite }, ctx));
+		if (result.kind !== "done") return;
+		if (result.value.kind === "saved") onDone();
+		else setThere(result.value.path);
+	};
+	return (
+		<form
+			className={styles.saveAs}
+			data-save-as
+			onSubmit={(event) => {
+				event.preventDefault();
+				if (path.trim() !== "") void save(false);
+			}}
+		>
+			<label className={styles.label} htmlFor={id}>
+				{t("savePath")}
+			</label>
+			<div className={styles.row}>
+				<input
+					id={id}
+					maxLength={PATH_MAX}
+					onChange={(event) => {
+						setPath(event.currentTarget.value);
+						setThere(undefined);
+					}}
+					spellCheck={false}
+					type="text"
+					value={path}
+				/>
+				<Button disabled={path.trim() === ""} hierarchy="primary" pending={action.pending} type="submit">
+					{t("saveNow", version)}
+				</Button>
+				<Button hierarchy="tertiary" onClick={onDone} type="button">
+					{t("cancel")}
+				</Button>
+			</div>
+			{there === undefined ? (
+				<div className={styles.quiet}>{t("saveHint")}</div>
+			) : (
+				<div className={styles.row} role="alert">
+					<span className={styles.problem}>{t("fileThere", there)}</span>
+					<Button hierarchy="secondary" onClick={() => save(true)} pending={action.pending} type="button">
+						{t("overwrite")}
+					</Button>
+				</div>
+			)}
+			<ErrorLine text={action.error} />
+		</form>
+	);
 }
 
 type EditorProps = {

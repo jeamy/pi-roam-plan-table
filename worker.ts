@@ -31,7 +31,7 @@ function make(here: SessionObjects["here"]) {
 			`Makes a plan table in your session, or in a place (${WORKSPACE_FROM}), and starts it: a session per entry of ` +
 			"`models`, in the order of their turns (usually 3; different models see different defects; choices from " +
 			"pi__providers__model_provider__models, each with a `thinking` level). `brief`: everything the agents need, " +
-			`with full paths of the sources; they don't see your conversation. \`rounds\`: ${ROUNDS_DEFAULT} when left out. ` +
+			`with full paths of the sources, and where the user wants the plan saved, if they said so (it is written there once accepted); they don't see your conversation. \`rounds\`: ${ROUNDS_DEFAULT} when left out. ` +
 			"It runs for minutes to hours and costs tokens at every turn: only when the user asks for it. Don't poll: end " +
 			`your turn, a message tells you once the user accepted a plan. Answers \`{ table }\`. ${MAKER_NOTE}`,
 		parameters: obj({
@@ -70,6 +70,7 @@ function read() {
 			versions: int(),
 			version: int(),
 			error: str(),
+			savedTo: str(),
 			plan: str(),
 		}),
 		replay: "safe",
@@ -84,7 +85,7 @@ function read() {
 					const round = Math.min(roundOf(state), Math.max(1, rounds));
 					return {
 						...{ phase, agent: seatOf(state) + 1, round, rounds },
-						...{ accepted, versions, version: shown, error, plan },
+						...{ accepted, versions, version: shown, error, savedTo: state.saved?.path ?? "", plan },
 					};
 				}, context),
 			),

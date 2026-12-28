@@ -11,7 +11,7 @@ In Pi Roam auf der Seite „Plugins“ › „Add plugin“, oder im Terminal:
 pi-roam plugin install git:github.com/jeamy/pi-roam-plan-table
 ```
 
-Mit `@v0.4.1` am Ende bleibt es bei dieser Version. Der Server-Teil eines Plugins läuft mit Zugriff auf alle Daten des
+Mit `@v0.5.0` am Ende bleibt es bei dieser Version. Der Server-Teil eines Plugins läuft mit Zugriff auf alle Daten des
 eigenen Pi: nur installieren, wem man vertraut.
 
 ## Ablauf
@@ -36,6 +36,11 @@ Agenten, jeder mit eigenem Modell.
   Version, holst du sie damit zurück. Jeder Agent sieht bei seinem nächsten Zug, was du geändert hast.
 - **Kosten:** je Zug und für den Tisch, nach den Listenpreisen der Anbieter; mit einem Abo rechnet es sich anders.
 - **Anderes Modell:** für den Agenten, dessen Zug angehalten oder gescheitert ist; er macht mit neuer Sitzung weiter.
+- **Sichern unter…:** schreibt die gezeigte Version als Markdown-Datei auf den Rechner der Agenten, von deren Ordner aus
+  (`docs/plan.md`), ab `~/` oder mit vollem Pfad; in einem Ordner heißt die Datei nach dem Plan. Dafür braucht man das
+  Recht, diesen Rechner zu benutzen.
+- **„Sichere ihn in docs/xyz“:** Steht das im Auftrag oder sagst du es dem Tisch, wird der Plan beim Annehmen dort
+  gesichert. Die Seite zeigt den Pfad vorher, und du kannst ihn zurücknehmen. Eine fremde Datei wird nie ungefragt ersetzt.
 - **Änderungen zeigen:** der Unterschied einer Version zur vorigen.
 - Findet ein Agent nichts zu ändern, bleibt die Version, und der nächste ist dran.
 

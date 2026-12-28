@@ -1,6 +1,6 @@
 // A whole table on a real server, its agents' sessions running on a model with a script.
 import assert from "node:assert/strict";
-import { cp, mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { afterEach, beforeEach, it } from "node:test";
@@ -79,6 +79,7 @@ async function atTable(
 		reaches: (what: string, is: (state: TableState) => boolean) => Promise<TableState>,
 		ctx: Ctx<PiRoamPrincipal>,
 	) => Promise<void>,
+	brief = "Plan a trip",
 ) {
 	const models: ModelChoice[] = [];
 	for (const script of scripts) {
@@ -87,7 +88,7 @@ async function atTable(
 	}
 	await (await t.client(owner, context)).root(async (ctx) => {
 		const ref = await ctx.get(TableKind.contract, { workspace: home, thing: table });
-		await withTicks(ref, "write")!.start({ brief: "Plan a trip", models, rounds }, ctx);
+		await withTicks(ref, "write")!.start({ brief, models, rounds }, ctx);
 		const reaches = async (what: string, is: (state: TableState) => boolean) =>
 			stateOf(await until(withTicks(ref, "read")!.data, (data) => is(stateOf(data)), within(what, ctx)));
 		await fn(ref, reaches, ctx);
@@ -172,4 +173,28 @@ it("takes a plan written by hand once no agent works, and goes on from it", asyn
 		const done = await reaches("the next round", (state) => state.phase === "waiting" && state.turn === 4);
 		assert.deepEqual([done.versions, done.edits.length, done.notes[0]?.quote], [2, 1, "# Mine"]);
 	});
+});
+
+it("saves the accepted plan where the brief says, and any version where a person says", async () => {
+	const told = says("# Trip").replace("<plan>", "<save-to>docs/xyz</save-to>\n<plan>");
+	const brief = "Plan a trip. Save the plan in docs/xyz";
+	const run = async (
+		ref: Reference<typeof TableKind.contract>,
+		reaches: (what: string, is: (state: TableState) => boolean) => Promise<TableState>,
+		ctx: Ctx<PiRoamPrincipal>,
+	) => {
+		const waiting = await reaches("the round", (state) => state.phase === "waiting");
+		assert.equal(waiting.saveTo.path, "docs/xyz");
+		await withTicks(ref, "decide")!.accept({ version: 1 }, ctx);
+		const { saved, saveError } = await reaches("the save", (state) => state.saved !== null || state.saveError !== "");
+		assert.equal(saveError, "");
+		assert.equal(await readFile(join(folder, "docs/xyz.md"), "utf8"), "# Trip\n");
+		assert.equal(saved?.version, 1);
+		const write = withTicks(ref, "write")!;
+		await writeFile(join(folder, "other.md"), "mine");
+		const there = await write.save({ version: 1, path: "other.md", overwrite: false }, ctx);
+		assert.equal(there.kind, "exists");
+		assert.equal(await readFile(join(folder, "other.md"), "utf8"), "mine");
+	};
+	await atTable([[told], ["<plan unchanged/>"]], 1, run, brief);
 });

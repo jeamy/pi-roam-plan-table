@@ -194,3 +194,23 @@
 	-webkit-box-orient: vertical;
 	overflow: hidden;
 }
+.saveAs {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 12px 0;
+	padding: 12px;
+	border: 1px solid rgba(128, 128, 128, 0.3);
+	border-radius: 8px;
+}
+.saveAs input {
+	flex: 1 1 260px;
+	min-width: 0;
+	box-sizing: border-box;
+	border: 1px solid rgba(128, 128, 128, 0.4);
+	border-radius: 6px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	padding: 6px 10px;
+}

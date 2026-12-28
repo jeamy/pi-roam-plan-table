@@ -9,6 +9,7 @@ import {
 	method,
 	nul,
 	obj,
+	oneOf,
 	opt,
 	participant,
 	str,
@@ -24,6 +25,7 @@ export const BRIEF_MAX = 20_000;
 export const NOTE_MAX = 8_000;
 export const QUOTE_MAX = 2_000;
 export const PLAN_MAX = 400_000;
+export const PATH_MAX = 1_000;
 export const SEATS_MIN = 2;
 export const SEATS_MAX = 6;
 export const SEATS_DEFAULT = 3;
@@ -78,12 +80,33 @@ const TableKindV2 = TableKindV1.evolve((edit) =>
 );
 
 /** Version 3: a person's word on one passage of the plan, and the plan written by a person. */
-export const TableKind = TableKindV2.evolve((edit) =>
+const TableKindV3 = TableKindV2.evolve((edit) =>
 	edit
 		.addMethod("suggest", obj({ version: int({ min: 1 }), quote: Quote, text: NoteText }), nul())
 		.addMethod("edit", obj({ base: int({ min: 1 }), text: str({ min: 1, max: PLAN_MAX }) }), nul())
 		.changeTick("write", {
 			gives: ["read", "start", "note", "pause", "resume", "skip", "more", "reseat", "suggest", "edit"],
+		}),
+);
+
+const Path = str({ min: 1, max: PATH_MAX });
+
+/** Version 4: the plan saved into a file, at once and when it is accepted. */
+export const TableKind = TableKindV3.evolve((edit) =>
+	edit
+		/** Writes a version into a Markdown file, and remembers the path for the version accepted later. */
+		.addMethod(
+			"save",
+			obj({ version: int({ min: 1 }), path: Path, overwrite: bool() }),
+			obj({ kind: oneOf("saved", "exists"), path: str() }),
+		)
+		/** Where the accepted version is saved; empty: nowhere. */
+		.addMethod("saveTo", obj({ path: str({ max: PATH_MAX }) }), nul())
+		.changeTick("write", {
+			gives: [
+				...(["read", "start", "note", "pause", "resume", "skip", "more", "reseat", "suggest", "edit"] as const),
+				...(["save", "saveTo"] as const),
+			],
 		}),
 );
 export type TableId = IdOf<typeof TableKind>;

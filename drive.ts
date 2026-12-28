@@ -289,7 +289,7 @@ async function homeOf(workspace: WorkspaceId, root: Ctx<PiRoamPrincipal>) {
 }
 
 /** Where session `session` works now. */
-async function locationOf(session: WorkspaceId, root: Ctx<PiRoamPrincipal>) {
+export async function locationOf(session: WorkspaceId, root: Ctx<PiRoamPrincipal>) {
 	const agent = await agentOf(session, root);
 	return agent === undefined ? undefined : ((await until(agent.location, () => true, root as Context)) ?? undefined);
 }
