@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.1]
+
+- The number of agents (2 to 6) is chosen beside the rounds (1 to 10); both start as you chose them last.
+
 ## [0.4.0]
 
 - Start form: the line-ups used last with one click, and one model for all. A model that is gone is marked.

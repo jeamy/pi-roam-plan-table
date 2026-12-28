@@ -7,7 +7,7 @@ import { ErrorLine, plugin, useAction, useMessages, usePageSlot } from "@earendi
 import { ModelPicker, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useId, useState } from "react";
-import { BRIEF_MAX, ROUNDS_DEFAULT, ROUNDS_MAX, SEATS_DEFAULT, SEATS_MAX, SEATS_MIN } from "./contract.ts";
+import { BRIEF_MAX, ROUNDS_DEFAULT, ROUNDS_MAX, Rounds, SEATS_DEFAULT, SEATS_MAX, SEATS_MIN } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { planTablePlugin } from "./plugin.ts";
 import styles from "./table.module.css";
@@ -19,6 +19,12 @@ const RECENT_MAX = 4;
 const RecentModels = plugin(planTablePlugin.name).pageSlot<ModelChoice[][]>("recent-models", {
 	initial: [],
 	stored: { version: 1, schema: arr(arr(ModelChoice)) },
+});
+
+/** The rounds a person chose last. */
+const LastRounds = plugin(planTablePlugin.name).pageSlot<number>("last-rounds", {
+	initial: ROUNDS_DEFAULT,
+	stored: { version: 1, schema: Rounds },
 });
 
 const keyOf = ({ provider, model, thinking }: ModelChoice) => `${provider}/${model}/${thinking}`;
@@ -39,7 +45,7 @@ export function Setup({ held, workspace, write }: { held: Held; workspace: Works
 	const [recent, setRecent] = usePageSlot(RecentModels);
 	const last = recent[0] ?? [];
 	const [brief, setBrief] = useState("");
-	const [rounds, setRounds] = useState(ROUNDS_DEFAULT);
+	const [rounds, setRounds] = usePageSlot(LastRounds);
 	const [count, setCount] = useState<number>();
 	const [picked, setPicked] = useState<ReadonlyMap<number, ModelChoice>>(new Map());
 	const preset = nearest.kind === "ready" ? (nearest.defaults?.model ?? null) : null;
@@ -58,6 +64,12 @@ export function Setup({ held, workspace, write }: { held: Held; workspace: Works
 		const left = models.filter((_, at) => at !== seatAt);
 		setPicked(new Map(left.flatMap((model, at) => (model === null ? [] : [[at, model] as const]))));
 		setCount(seats - 1);
+	};
+	/** More seats get the last one's model, so that one model for all stays that. */
+	const resize = (n: number) => {
+		const model = models.at(-1);
+		if (model) setPicked((now) => new Map([...now, ...numbers(seats, n - 1).map((at) => [at, model] as const)]));
+		setCount(n);
 	};
 	const start = async () => {
 		const result = await action.run((ctx) => write.start({ brief: brief.trim(), models: chosen, rounds }, ctx));
@@ -79,6 +91,29 @@ export function Setup({ held, workspace, write }: { held: Held; workspace: Works
 					value={brief}
 				/>
 				<div className={styles.quiet}>{t("briefHint")}</div>
+			</div>
+			<div className={styles.row}>
+				<label className={styles.label} htmlFor={`${id}seats`}>
+					{t("count")}
+				</label>
+				<select id={`${id}seats`} onChange={(event) => resize(Number(event.currentTarget.value))} value={seats}>
+					{numbers(SEATS_MIN, SEATS_MAX).map((n) => (
+						<option key={n}>{n}</option>
+					))}
+				</select>
+				<label className={styles.label} htmlFor={`${id}rounds`}>
+					{t("rounds")}
+				</label>
+				<select
+					id={`${id}rounds`}
+					onChange={(event) => setRounds(Number(event.currentTarget.value))}
+					value={rounds}
+				>
+					{numbers(1, ROUNDS_MAX).map((n) => (
+						<option key={n}>{n}</option>
+					))}
+				</select>
+				<span className={styles.quiet}>{t("cost", rounds * seats)}</span>
 			</div>
 			<div className={styles.field}>
 				<div className={styles.label}>{t("agents")}</div>
@@ -126,33 +161,11 @@ export function Setup({ held, workspace, write }: { held: Held; workspace: Works
 						)}
 					</div>
 				))}
-				{seats < SEATS_MAX && (
-					<div>
-						<Button hierarchy="tertiary" onClick={() => setCount(seats + 1)}>
-							{t("addAgent")}
-						</Button>
-					</div>
-				)}
 				<ErrorLine
 					text={
 						offered.kind === "failed" ? offered.error : offered.kind === "unavailable" ? offered.why : undefined
 					}
 				/>
-			</div>
-			<div className={styles.row}>
-				<label className={styles.label} htmlFor={`${id}rounds`}>
-					{t("rounds")}
-				</label>
-				<select
-					id={`${id}rounds`}
-					onChange={(event) => setRounds(Number(event.currentTarget.value))}
-					value={rounds}
-				>
-					{numbers(1, ROUNDS_MAX).map((n) => (
-						<option key={n}>{n}</option>
-					))}
-				</select>
-				<span className={styles.quiet}>{t("cost", rounds * seats)}</span>
 			</div>
 			<div className={styles.row}>
 				<Button disabled={!ready} hierarchy="primary" onClick={start} pending={action.pending}>

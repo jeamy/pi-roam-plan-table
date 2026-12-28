@@ -11,7 +11,7 @@ In Pi Roam on the Plugins page › **Add plugin**, or in a terminal:
 pi-roam plugin install git:github.com/jeamy/pi-roam-plan-table
 ```
 
-Add `@v0.4.0` to stay on that version. A plugin's server part runs with access to all data of your Pi: only install what
+Add `@v0.4.1` to stay on that version. A plugin's server part runs with access to all data of your Pi: only install what
 you trust.
 
 ## How it works

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
-import { waitFor } from "@testing-library/dom";
+import { fireEvent, waitFor } from "@testing-library/dom";
 import { TableKind, TableView } from "../contract.ts";
 
 it("offers three agents and three rounds, and starts only with a brief and a model for each", async () => {
@@ -13,7 +13,7 @@ it("offers three agents and three rounds, and starts only with a brief and a mod
 	assert.equal((page.screen.getByLabelText("Rounds") as HTMLSelectElement).value, "3");
 	await page.user.type(page.screen.getByLabelText("What is to be planned?"), "A trip");
 	assert.ok((start as HTMLButtonElement).disabled, "no models yet");
-	await page.user.click(page.screen.getByRole("button", { name: "Add agent" }));
+	fireEvent.change(page.screen.getByLabelText("Number of agents"), { target: { value: "4" } });
 	await waitFor(() => assert.equal(document.querySelectorAll("[data-seat]").length, 4));
 });
 

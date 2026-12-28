@@ -6,4 +6,5 @@ export type TableProps = ThingViewProps<typeof TableKind, ["data"]>;
 export type Held = TableProps["held"];
 export type Write = NonNullable<Held["can"]["write"]>;
 
-export const numbers = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, at) => from + at);
+export const numbers = (from: number, to: number) =>
+	Array.from({ length: Math.max(0, to - from + 1) }, (_, at) => from + at);

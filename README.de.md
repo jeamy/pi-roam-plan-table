@@ -11,7 +11,7 @@ In Pi Roam auf der Seite „Plugins“ › „Add plugin“, oder im Terminal:
 pi-roam plugin install git:github.com/jeamy/pi-roam-plan-table
 ```
 
-Mit `@v0.4.0` am Ende bleibt es bei dieser Version. Der Server-Teil eines Plugins läuft mit Zugriff auf alle Daten des
+Mit `@v0.4.1` am Ende bleibt es bei dieser Version. Der Server-Teil eines Plugins läuft mit Zugriff auf alle Daten des
 eigenen Pi: nur installieren, wem man vertraut.
 
 ## Ablauf
