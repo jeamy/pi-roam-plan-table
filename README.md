@@ -1,6 +1,6 @@
-# Plan-Tisch (plan table)
+# Plan-Tisch
 
-Several AI agents develop one plan together, taking turns at a table, until a person accepts it. A plugin for Pi Roam,
+A plan table: several AI agents develop one plan together, taking turns at a table, until a person accepts it. A plugin for Pi Roam,
 in English and German. [Deutsche Fassung](README.de.md)
 
 ## Install
