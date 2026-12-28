@@ -2,21 +2,21 @@
 
 ## [0.4.0]
 
-- Start: zuletzt benutzte Besetzungen mit einem Klick und ein Modell für alle; nicht mehr verfügbare Modelle fallen auf.
-- Vorschläge zu einem Absatz oder zum Diagramm; die Agenten sagen, was sie daraus gemacht haben.
-- Den Plan von Hand bearbeiten, auch von einer älteren Version aus. Die Agenten sehen, was geändert wurde.
-- Kosten je Zug und für den Tisch, nach Listenpreisen.
+- Start form: the line-ups used last with one click, and one model for all. A model that is gone is marked.
+- Suggestions on a paragraph or the diagram; the agents say what they did about them.
+- Edit the plan by hand, also from an older version. The agents see what changed.
+- Cost per turn and for the table, by list prices.
 
 ## [0.3.0]
 
-- Ein gescheiterter oder angehaltener Zug lässt sich mit einem anderen Modell fortsetzen.
-- Der Tisch nennt den Fehler des Anbieters im Wortlaut (etwa ein aufgebrauchtes Guthaben), auch nach dem Überspringen.
+- A failed or paused turn can go on with another model.
+- The table shows the provider's error in its own words (a used-up credit, for example), also after skipping.
 
 ## [0.2.0]
 
-- Der Tisch als Bild mit einem Feld je Zug, und der Plan als Diagramm, das die Agenten mit jeder Version pflegen.
-- Live zu sehen, was der Agent an der Reihe gerade tut.
+- The table as a picture with a field per turn, and the plan as a diagram the agents keep up to date.
+- Live view of what the agent whose turn it is does.
 
 ## [0.1.0]
 
-- Der Plan-Tisch: Agenten entwickeln reihum einen Plan, bis ein Mensch ihn annimmt oder die Runden aufgebraucht sind.
+- The plan table: agents develop a plan in turns until a person accepts it or the rounds are used up.

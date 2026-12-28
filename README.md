@@ -1,62 +1,72 @@
-# Plan-Tisch
+# Plan-Tisch (plan table)
 
-Mehrere Agenten entwickeln gemeinsam einen Plan, reihum an einem Tisch. Vorbild ist Tisch A („taking turns“) des
-codemode-forum in phi-spaces, ohne Abstimmungen und ohne zweiten Tisch.
+Several AI agents develop one plan together, taking turns at a table, until a person accepts it. A plugin for Pi Roam,
+in English and German. [Deutsche Fassung](README.de.md)
 
-## Installieren
+## Install
 
-In Pi Roam auf der Seite „Plugins“ › „Add plugin“, oder im Terminal:
+In Pi Roam on the Plugins page › **Add plugin**, or in a terminal:
 
 ```sh
 pi-roam plugin install git:github.com/jeamy/pi-roam-plan-table
 ```
 
-Mit `@v0.4.0` am Ende bleibt es bei dieser Version. Der Server-Teil eines Plugins läuft mit Zugriff auf alle Daten des
-eigenen Pi: nur installieren, wem man vertraut.
+Add `@v0.4.0` to stay on that version. A plugin's server part runs with access to all data of your Pi: only install what
+you trust.
 
-## Ablauf
+## How it works
 
-1. Agent 1 schlägt Version 1 vor.
-2. Agent 2 übernimmt sie, prüft sie und arbeitet seine Korrekturen selbst ein.
-3. Agent 3 prüft das Ergebnis, auch ob die Korrekturen der Runde zusammenpassen, und korrigiert ebenfalls.
-4. Danach ist wieder Agent 1 dran.
+1. Agent 1 proposes version 1.
+2. Agent 2 takes it over, checks it and works its corrections in itself.
+3. Agent 3 checks the result, also whether the round's corrections fit together, and corrects it too.
+4. Then it is agent 1's turn again.
 
-Der Tisch endet, wenn ein Mensch eine Version annimmt (jederzeit möglich), oder hält an, wenn die Runden aufgebraucht
-sind (Vorgabe 3; eine Runde ist ein Zug jedes Agenten). Dann lässt er sich für weitere Runden fortsetzen. Zwei bis sechs
-Agenten, jeder mit eigenem Modell.
+The table ends when a person accepts a version, which is possible at any time. It waits for you when the rounds are used
+up (3 by default; a round is one turn of every agent), and can then go on for more. Two to six agents, each on a model of
+its own.
 
-- **Der Tisch als Bild:** wer dran ist, an wen der Plan weitergeht, und ein Feld je Zug; ein Klick darauf zeigt die Version.
-- **Der Plan als Grafik:** die Agenten halten unter dem Titel ein Mermaid-Diagramm der Phasen, Schritte und
-  Abhängigkeiten aktuell. Es gehört zum Text des Plans und wird mitkopiert.
-- **Dem Tisch etwas sagen:** gilt ab dem nächsten Zug für alle und geht den Agenten vor.
-- **Anhalten, Weiter, Nochmal versuchen, Agent überspringen:** für einen Zug, der hängt oder scheitert.
-- **Vorschlag:** an jedem Absatz und am Diagramm; die Agenten bekommen das Zitat mit und nennen unter „Befunde“, was sie
-  daraus gemacht haben.
-- **Bearbeiten:** du schreibst selbst die nächste Version, aber nur, solange kein Agent arbeitet. Öffnest du eine ältere
-  Version, holst du sie damit zurück. Jeder Agent sieht bei seinem nächsten Zug, was du geändert hast.
-- **Kosten:** je Zug und für den Tisch, nach den Listenpreisen der Anbieter; mit einem Abo rechnet es sich anders.
-- **Anderes Modell:** für den Agenten, dessen Zug angehalten oder gescheitert ist; er macht mit neuer Sitzung weiter.
-- **Änderungen zeigen:** der Unterschied einer Version zur vorigen.
-- Findet ein Agent nichts zu ändern, bleibt die Version, und der nächste ist dran.
+- **The table as a picture:** whose turn it is, where the plan goes next, and a field per turn that opens its version.
+- **The plan as a diagram:** the agents keep a Mermaid diagram of phases, steps and dependencies under the title. It is
+  part of the plan's text.
+- **Live:** what the agent whose turn it is does right now.
+- **Tell the table:** holds for every agent from the next turn on and outranks the agents.
+- **Suggest:** on every paragraph and on the diagram. The agents get the passage as a quote and are told to say under
+  "Findings" what they did about it.
+- **Edit:** you write the next version yourself, while no agent works. Editing an older version brings it back. At its
+  next turn every agent sees what you changed.
+- **Show changes:** the difference between a version and the one before.
+- **Pause, go on, try again, skip, another model:** for a turn that hangs or failed.
+- **Cost:** per turn and for the table, by the providers' list prices. With a subscription you pay differently.
 
-Die Agenten sollen nur lesen und planen. Das ist eine Anweisung an sie, keine Sperre: Ihre Sitzungen haben dieselben
-Werkzeuge wie jede andere.
+The agents are told to only read and plan. That is an instruction, not a lock: their sessions have the same tools as any
+other.
 
-## Anlegen
+## Make one
 
-In einem Projekt oder einer Sitzung über „+ Neu“ › Plan-Tisch. Ein Agent legt einen mit
-`w1__plan_table__table__make({ name, brief, models, rounds? })` an und liest ihn mit `w1__plan_table__table__read`;
-annehmen kann nur ein Mensch, der Agent bekommt dann eine Nachricht.
+In a project or a session: **+ New** › Plan table. An agent makes one with
+`w1__plan_table__table__make({ name, brief, models, rounds? })` and reads it with `w1__plan_table__table__read`. Only a
+person can accept a plan; the agent that made the table then gets a message.
 
-## Technik
+## Good to know
 
-- Jeder Agent hat eine eigene Sitzung. Die Sitzungen eines Tischs liegen zusammen in einem Ort „Plan-Tisch: …“ neben der
-  Sitzung oder im Projekt des Tischs. Wird der Tisch gelöscht, bleiben sie; den Ort archiviert man von Hand.
-- Ein Tisch in einer Sitzung lässt seine Agenten in deren Ordner arbeiten, sonst gelten die Vorgaben des Projekts.
-- `rules.ts` entscheidet alles ohne Ein- und Ausgabe, `drive.ts` gibt die Züge, `store.ts` hält Zustand und Versionen.
-  Ein Neustart von Pi setzt den laufenden Zug fort.
+- Every agent has a session of its own. A table's sessions are together in a place "Plan-Tisch: …" beside the table's
+  session, or in its project. They stay when the table is deleted; archive the place by hand.
+- A table in a session lets its agents work in that session's folder. Elsewhere the project's defaults apply.
+- After a restart Pi goes on with the turn under way.
 
-## Prüfen
+## Develop
 
-`npm run check`, `npm test`, `npm run test:page`, mit Pis eigenem Node (ab 26.15): Das ältere des Systems startet die
-Sitzungen der Tests nicht.
+`rules.ts` decides everything without I/O, `drive.ts` gives the turns, `store.ts` keeps the state and the versions.
+
+```sh
+npm install --ignore-scripts
+npm run check
+npm test
+npm run test:page   # needs Chrome or Chromium
+```
+
+Run them with Node 26.15 or newer: an older one can't start the tests' sessions.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,62 @@
+# Plan-Tisch
+
+Mehrere Agenten entwickeln gemeinsam einen Plan, reihum an einem Tisch. Vorbild ist Tisch A („taking turns“) des
+codemode-forum in phi-spaces, ohne Abstimmungen und ohne zweiten Tisch.
+
+## Installieren
+
+In Pi Roam auf der Seite „Plugins“ › „Add plugin“, oder im Terminal:
+
+```sh
+pi-roam plugin install git:github.com/jeamy/pi-roam-plan-table
+```
+
+Mit `@v0.4.0` am Ende bleibt es bei dieser Version. Der Server-Teil eines Plugins läuft mit Zugriff auf alle Daten des
+eigenen Pi: nur installieren, wem man vertraut.
+
+## Ablauf
+
+1. Agent 1 schlägt Version 1 vor.
+2. Agent 2 übernimmt sie, prüft sie und arbeitet seine Korrekturen selbst ein.
+3. Agent 3 prüft das Ergebnis, auch ob die Korrekturen der Runde zusammenpassen, und korrigiert ebenfalls.
+4. Danach ist wieder Agent 1 dran.
+
+Der Tisch endet, wenn ein Mensch eine Version annimmt (jederzeit möglich), oder hält an, wenn die Runden aufgebraucht
+sind (Vorgabe 3; eine Runde ist ein Zug jedes Agenten). Dann lässt er sich für weitere Runden fortsetzen. Zwei bis sechs
+Agenten, jeder mit eigenem Modell.
+
+- **Der Tisch als Bild:** wer dran ist, an wen der Plan weitergeht, und ein Feld je Zug; ein Klick darauf zeigt die Version.
+- **Der Plan als Grafik:** die Agenten halten unter dem Titel ein Mermaid-Diagramm der Phasen, Schritte und
+  Abhängigkeiten aktuell. Es gehört zum Text des Plans und wird mitkopiert.
+- **Dem Tisch etwas sagen:** gilt ab dem nächsten Zug für alle und geht den Agenten vor.
+- **Anhalten, Weiter, Nochmal versuchen, Agent überspringen:** für einen Zug, der hängt oder scheitert.
+- **Vorschlag:** an jedem Absatz und am Diagramm; die Agenten bekommen das Zitat mit und nennen unter „Befunde“, was sie
+  daraus gemacht haben.
+- **Bearbeiten:** du schreibst selbst die nächste Version, aber nur, solange kein Agent arbeitet. Öffnest du eine ältere
+  Version, holst du sie damit zurück. Jeder Agent sieht bei seinem nächsten Zug, was du geändert hast.
+- **Kosten:** je Zug und für den Tisch, nach den Listenpreisen der Anbieter; mit einem Abo rechnet es sich anders.
+- **Anderes Modell:** für den Agenten, dessen Zug angehalten oder gescheitert ist; er macht mit neuer Sitzung weiter.
+- **Änderungen zeigen:** der Unterschied einer Version zur vorigen.
+- Findet ein Agent nichts zu ändern, bleibt die Version, und der nächste ist dran.
+
+Die Agenten sollen nur lesen und planen. Das ist eine Anweisung an sie, keine Sperre: Ihre Sitzungen haben dieselben
+Werkzeuge wie jede andere.
+
+## Anlegen
+
+In einem Projekt oder einer Sitzung über „+ Neu“ › Plan-Tisch. Ein Agent legt einen mit
+`w1__plan_table__table__make({ name, brief, models, rounds? })` an und liest ihn mit `w1__plan_table__table__read`;
+annehmen kann nur ein Mensch, der Agent bekommt dann eine Nachricht.
+
+## Technik
+
+- Jeder Agent hat eine eigene Sitzung. Die Sitzungen eines Tischs liegen zusammen in einem Ort „Plan-Tisch: …“ neben der
+  Sitzung oder im Projekt des Tischs. Wird der Tisch gelöscht, bleiben sie; den Ort archiviert man von Hand.
+- Ein Tisch in einer Sitzung lässt seine Agenten in deren Ordner arbeiten, sonst gelten die Vorgaben des Projekts.
+- `rules.ts` entscheidet alles ohne Ein- und Ausgabe, `drive.ts` gibt die Züge, `store.ts` hält Zustand und Versionen.
+  Ein Neustart von Pi setzt den laufenden Zug fort.
+
+## Prüfen
+
+`npm run check`, `npm test`, `npm run test:page`, mit Pis eigenem Node (ab 26.15): Das ältere des Systems startet die
+Sitzungen der Tests nicht.
