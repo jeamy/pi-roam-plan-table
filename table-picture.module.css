@@ -1,0 +1,157 @@
+.picture {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px 40px;
+	margin-bottom: 20px;
+	--blue: #4493f8;
+	--green: #3fb950;
+	--amber: #d29922;
+	--red: #f85149;
+}
+.round {
+	flex: 1 1 380px;
+	min-width: 0;
+	max-width: 640px;
+	font-family: inherit;
+}
+.top {
+	fill: rgba(128, 128, 128, 0.12);
+	stroke: rgba(128, 128, 128, 0.45);
+	stroke-width: 2;
+}
+.version {
+	fill: currentColor;
+	font-size: 20px;
+	font-weight: 600;
+}
+.done {
+	fill: var(--green);
+	font-size: 14px;
+	font-weight: 600;
+}
+.arrow,
+.arrowNow {
+	fill: none;
+	stroke: rgba(128, 128, 128, 0.5);
+	stroke-width: 2;
+}
+.arrowNow {
+	stroke: var(--blue);
+	stroke-width: 3;
+}
+.tip {
+	fill: rgb(128, 128, 128);
+}
+.tipNow {
+	fill: var(--blue);
+}
+.seat {
+	fill: rgba(128, 128, 128, 0.18);
+	stroke: rgba(128, 128, 128, 0.6);
+	stroke-width: 2;
+}
+.running {
+	fill: var(--blue);
+}
+.paused {
+	fill: var(--amber);
+}
+.failed {
+	fill: var(--red);
+}
+.number,
+.numberNow {
+	fill: currentColor;
+	font-size: 17px;
+	font-weight: 600;
+}
+.numberNow {
+	fill: white;
+}
+.model {
+	fill: currentColor;
+	font-size: 13px;
+	opacity: 0.8;
+}
+.pulse {
+	fill: var(--blue);
+	opacity: 0.35;
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: pulse 1.8s ease-out infinite;
+}
+@keyframes pulse {
+	to {
+		transform: scale(1.7);
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.pulse {
+		animation: none;
+		transform: scale(1.25);
+	}
+}
+.timeline {
+	max-width: 100%;
+	overflow-x: auto;
+}
+.timeline th {
+	font-weight: 400;
+	font-size: 12.5px;
+	opacity: 0.8;
+	padding: 2px 8px;
+	white-space: nowrap;
+}
+.timeline td {
+	padding: 3px;
+}
+.field,
+.fieldWrote,
+.fieldAccepted {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-width: 52px;
+	height: 30px;
+	border: 1px solid rgba(128, 128, 128, 0.45);
+	border-radius: 6px;
+	background: rgba(128, 128, 128, 0.12);
+	color: inherit;
+	font: inherit;
+	font-size: 13px;
+}
+.fieldWrote,
+.fieldAccepted {
+	border-color: var(--blue);
+	background: rgba(68, 147, 248, 0.2);
+	font-weight: 600;
+	cursor: pointer;
+}
+.fieldAccepted {
+	border-color: var(--green);
+	background: rgba(63, 185, 80, 0.25);
+}
+.fieldNow {
+	border: 2px solid var(--blue);
+	font-weight: 600;
+}
+.fieldOpen {
+	border-style: dashed;
+	background: none;
+	opacity: 0.6;
+}
+.legend {
+	font-size: 12px;
+	opacity: 0.7;
+	padding: 6px 8px 0;
+}
+/* The drawing shrinks with a phone's width, its words less. */
+@container (width < 500px) {
+	.model {
+		font-size: 20px;
+	}
+}
