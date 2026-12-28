@@ -47,6 +47,10 @@ In a project or a session: **+ New** › Plan table. An agent makes one with
 `w1__plan_table__table__make({ name, brief, models, rounds? })` and reads it with `w1__plan_table__table__read`. Only a
 person can accept a plan; the agent that made the table then gets a message.
 
+> **Tip: ask your agent.** There is no settings file: brief, models, agents and rounds are chosen when a table starts. An
+> agent can do that for you, for example: *"Make a plan table for moving our shop to a new server, with three different
+> models and two rounds. Show me the brief first."* It can also explain the options.
+
 ## Good to know
 
 - Every agent has a session of its own. A table's sessions are together in a place "Plan-Tisch: …" beside the table's

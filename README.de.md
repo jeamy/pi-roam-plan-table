@@ -48,6 +48,10 @@ In einem Projekt oder einer Sitzung über „+ Neu“ › Plan-Tisch. Ein Agent 
 `w1__plan_table__table__make({ name, brief, models, rounds? })` an und liest ihn mit `w1__plan_table__table__read`;
 annehmen kann nur ein Mensch, der Agent bekommt dann eine Nachricht.
 
+> **Tipp: Frag deinen Agenten.** Eine Einstellungsdatei gibt es nicht: Auftrag, Modelle, Agenten und Runden wählt man beim
+> Start. Das kann auch ein Agent übernehmen, zum Beispiel: *„Leg einen Plan-Tisch für den Umzug unseres Shops an, mit drei
+> verschiedenen Modellen und zwei Runden. Zeig mir vorher den Auftrag.“* Er erklärt dir auch die Möglichkeiten.
+
 ## Technik
 
 - Jeder Agent hat eine eigene Sitzung. Die Sitzungen eines Tischs liegen zusammen in einem Ort „Plan-Tisch: …“ neben der
