@@ -76,7 +76,7 @@ function Work({ held, state, table, workspace }: WorkProps & { table: string }) 
 			)}
 			<TablePicture onPick={setPicked} selectedVersion={version} state={state} />
 			<div className={styles.columns}>
-				<section className={styles.panel} data-print-plan="">
+				<section className={styles.panel} data-print-plan={version}>
 					<h2 className={styles.heading}>{t("planPanel")}</h2>
 					{version === 0 ? (
 						<p className={styles.quiet}>{t("noPlan")}</p>

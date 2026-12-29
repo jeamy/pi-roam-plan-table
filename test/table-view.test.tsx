@@ -6,6 +6,7 @@ import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
 import { componentOf } from "@earendil-works/pi-roam/v1/web";
 import { ModelPicker } from "@earendil-works/pi-roam/v1/web/providers";
 import { fireEvent, waitFor } from "@testing-library/dom";
+import { unzipSync } from "fflate";
 import { TableKind, TableView } from "../contract.ts";
 import { RoundControls } from "../round-controls.tsx";
 import { NEW_TABLE, reduce } from "../rules.ts";
@@ -212,6 +213,63 @@ it("downloads a PNG of the whole board, beyond the visible scroll area", async (
 	}
 });
 
+it("splits a long board into sharp, ordered PNG strips in one ZIP download", async () => {
+	const page = await componentPage({ as: "viewer", viewport: { width: 900, height: 600, phone: false } });
+	page.show(await page.make(TableKind, { name: "Trip" }), TableView);
+	const button = await page.screen.findByRole("button", { name: "Save screenshot" });
+	const board = button.closest<HTMLElement>("[data-plan-table]")!;
+	const markers = ["#884455", "#1188aa", "#2e9c40"].map((color) => {
+		const block = document.createElement("div");
+		block.style.cssText = `height: 1850px; background: ${color}`;
+		board.append(block);
+		return block;
+	});
+	let output: Blob | undefined;
+	let filename: string | undefined;
+	const createURL = URL.createObjectURL;
+	const receive = (event: MouseEvent) => {
+		if (event.target instanceof HTMLAnchorElement && event.target.download.endsWith(".zip")) {
+			filename = event.target.download;
+			event.preventDefault();
+		}
+	};
+	document.addEventListener("click", receive);
+	URL.createObjectURL = (blob) => {
+		if (blob instanceof Blob && blob.type === "application/zip") output = blob;
+		return createURL.call(URL, blob);
+	};
+	try {
+		await page.user.click(button);
+		await waitFor(() => assert.match(filename ?? "", /^plan-table-.*\.zip$/), { timeout: 15_000 });
+		assert.ok(output);
+		const files = unzipSync(new Uint8Array(await output.arrayBuffer()));
+		assert.deepEqual(Object.keys(files), [
+			"plan-table-01.png",
+			"plan-table-02.png",
+			"plan-table-03.png",
+			"plan-table-04.png",
+		]);
+		const sample = new OffscreenCanvas(1, 1).getContext("2d")!;
+		for (const [file, color] of [
+			["plan-table-01.png", [136, 68, 85, 255]],
+			["plan-table-04.png", [46, 156, 64, 255]],
+		] as const) {
+			const image = await createImageBitmap(new Blob([new Uint8Array(files[file]!)]));
+			try {
+				assert.equal(image.width, board.clientWidth * 2);
+				sample.drawImage(image, Math.floor(image.width / 2), 300, 1, 1, 0, 0, 1, 1);
+				assert.deepEqual([...sample.getImageData(0, 0, 1, 1).data], color);
+			} finally {
+				image.close();
+			}
+		}
+	} finally {
+		URL.createObjectURL = createURL;
+		document.removeEventListener("click", receive);
+		for (const block of markers) block.remove();
+	}
+});
+
 it("prints only a temporary paper layout, not the live app", async () => {
 	const page = await componentPage({ as: "viewer" });
 	page.show(await page.make(TableKind, { name: "Trip" }), TableView);
@@ -231,8 +289,18 @@ it("prints only a temporary paper layout, not the live app", async () => {
 	const columns = document.createElement("div");
 	columns.className = styles.columns;
 	const plan = document.createElement("section");
-	plan.dataset.printPlan = "";
-	plan.textContent = "Plan content";
+	plan.dataset.printPlan = "4";
+	const whole = document.createElement("div");
+	whole.dataset.plan = "4";
+	whole.hidden = true;
+	const passage = document.createElement("p");
+	passage.dataset.passage = "0";
+	passage.textContent = "Plan content";
+	whole.append(passage);
+	const diff = document.createElement("div");
+	diff.dataset.printExclude = "";
+	diff.textContent = "Diff or unsaved draft";
+	plan.append(diff, whole);
 	const history = document.createElement("section");
 	history.dataset.printActivity = "";
 	history.textContent = "Turn history";
@@ -255,6 +323,9 @@ it("prints only a temporary paper layout, not the live app", async () => {
 			["Table status", "Plan content", "Brief appendix", "Turn history"],
 		);
 		assert.ok(paper.textContent?.includes(briefText.textContent));
+		assert.equal(paper.querySelector("[data-plan]")?.hasAttribute("hidden"), false);
+		assert.ok(!paper.textContent?.includes("Diff or unsaved draft"));
+		assert.equal(whole.hidden, true, "printing does not change the view on screen");
 		assert.ok(header.contains(brief), "the live planning brief stays in its original place");
 		window.dispatchEvent(new Event("afterprint"));
 		assert.equal(document.querySelector("[data-plan-table-print]"), null);

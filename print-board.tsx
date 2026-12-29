@@ -25,6 +25,7 @@ function printBoard(board: HTMLElement) {
 	))
 		node.remove();
 	const plan = printable.querySelector("[data-print-plan]");
+	for (const part of plan?.querySelectorAll("[data-plan], [data-print-version]") ?? []) part.removeAttribute("hidden");
 	const activity = printable.querySelector("[data-print-activity]");
 	const brief = printable.querySelector<HTMLDetailsElement>(`.${screen.briefPreview}`);
 	const columns = printable.querySelector(`.${screen.columns}`);
@@ -89,7 +90,7 @@ function printBoard(board: HTMLElement) {
 
 export function PrintBoard({ board }: { board: RefObject<HTMLDivElement | null> }) {
 	const { t } = useMessages(messages);
-	const [failed, setFailed] = useState(false);
+	const [failed, setFailed] = useState<"printFailed" | "printPlanLoading">();
 	return (
 		<div className={screen.screenshot} data-screenshot-exclude="">
 			<Button
@@ -97,12 +98,18 @@ export function PrintBoard({ board }: { board: RefObject<HTMLDivElement | null> 
 				hierarchy="secondary"
 				iconStart={<DescriptionIcon />}
 				onClick={() => {
-					if (board.current === null) return;
-					setFailed(false);
+					const node = board.current;
+					if (node === null) return;
+					const plan = node.querySelector<HTMLElement>("[data-print-plan]");
+					if (Number(plan?.dataset.printPlan) > 0 && !plan?.querySelector("[data-plan] [data-passage]")) {
+						setFailed("printPlanLoading");
+						return;
+					}
+					setFailed(undefined);
 					try {
-						printBoard(board.current);
+						printBoard(node);
 					} catch {
-						setFailed(true);
+						setFailed("printFailed");
 					}
 				}}
 			>
@@ -110,7 +117,7 @@ export function PrintBoard({ board }: { board: RefObject<HTMLDivElement | null> 
 			</Button>
 			{failed && (
 				<div className={screen.problem} role="alert">
-					{t("printFailed")}
+					{t(failed)}
 				</div>
 			)}
 		</div>

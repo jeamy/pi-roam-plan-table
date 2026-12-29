@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.7.5]
+
+- Screenshots preserve resolution: compact boards download as a PNG; long boards download as one ZIP of numbered, slightly overlapping PNGs.
+- PDFs always include the full selected saved plan, even when the screen shows a diff or an unsaved draft.
+
 ## [0.7.4]
 
 - The PDF starts with table status and the selected plan; agent cards, brief and turn history follow. It respects the print dialog’s paper size rather than forcing a named page, which could create an empty first sheet.

@@ -1,6 +1,6 @@
 {
 	"name": "w1-plan-table",
-	"version": "0.7.4",
+	"version": "0.7.5",
 	"description": "A table where several agents develop one plan in turns: the first proposes version 1, each next one checks it, corrects it and works the corrections in, round after round, until a person accepts it or the rounds are used up.",
 	"keywords": [
 		"pi-roam-plugin"
@@ -31,6 +31,7 @@
 		"test:page": "sh scripts/page-tests.sh"
 	},
 	"dependencies": {
+		"fflate": "0.8.4",
 		"html-to-image": "1.11.13"
 	}
 }

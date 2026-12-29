@@ -60,73 +60,103 @@ export function Plan({ table, held, state, version, onPick }: PlanProps) {
 		setCopied(version);
 	};
 	const compared = changes && version > 1;
-	if (draft !== null && write !== undefined)
-		return (
-			<Editor
-				draft={draft}
-				error={action.error}
-				onCancel={() => setDraft(null)}
-				onChange={(written) => setDraft({ ...draft, text: written })}
-				onSave={save}
-				pending={action.pending}
-				state={state}
-			/>
-		);
 	return (
 		<>
-			<div className={styles.row}>
-				<select
-					aria-label={t("version")}
-					onChange={(event) => onPick(Number(event.currentTarget.value))}
-					value={version}
-				>
-					{numbers(1, versions)
-						.toReversed()
-						.map((n) => (
-							<option key={n} value={n}>
-								{isByPerson(n) ? t("versionByUser", n) : t("versionOf", n)}
-							</option>
-						))}
-				</select>
-				{version > 1 && (
-					<label data-print-exclude="">
-						<input checked={changes} onChange={() => setChanges(!changes)} type="checkbox" /> {t("changes")}
-					</label>
-				)}
-				<Button disabled={text === undefined} hierarchy="tertiary" onClick={copy}>
-					{copied === version ? t("copied") : t("copy")}
-				</Button>
-				{write !== undefined && (
-					<Button disabled={text === undefined} hierarchy="tertiary" onClick={edit} pending={action.pending}>
-						{state.phase === "running" ? t("pauseAndEdit") : t("edit")}
-					</Button>
-				)}
-				{write !== undefined && (
-					<Button
-						aria-expanded={saving}
-						disabled={text === undefined}
-						hierarchy="tertiary"
-						onClick={() => setSaving(!saving)}
-					>
-						{t("saveAs")}
-					</Button>
-				)}
-			</div>
-			{saving && write !== undefined && text !== undefined && (
-				<SaveAs
-					held={held}
-					key={version}
-					onDone={() => setSaving(false)}
-					start={state.saveTo.path || `docs/${fileNameOf(text)}`}
-					version={version}
-					write={write}
-				/>
+			<span data-print-version="" hidden>
+				{t(isByPerson(version) ? "versionByUser" : "versionOf", version)}
+			</span>
+			{draft !== null && write !== undefined ? (
+				<div data-print-exclude="">
+					<Editor
+						draft={draft}
+						error={action.error}
+						onCancel={() => setDraft(null)}
+						onChange={(written) => setDraft({ ...draft, text: written })}
+						onSave={save}
+						pending={action.pending}
+						state={state}
+					/>
+				</div>
+			) : (
+				<>
+					<div className={styles.row} data-print-exclude="">
+						<select
+							aria-label={t("version")}
+							onChange={(event) => onPick(Number(event.currentTarget.value))}
+							value={version}
+						>
+							{numbers(1, versions)
+								.toReversed()
+								.map((n) => (
+									<option key={n} value={n}>
+										{isByPerson(n) ? t("versionByUser", n) : t("versionOf", n)}
+									</option>
+								))}
+						</select>
+						{version > 1 && (
+							<label data-print-exclude="">
+								<input checked={changes} onChange={() => setChanges(!changes)} type="checkbox" /> {t("changes")}
+							</label>
+						)}
+						<Button disabled={text === undefined} hierarchy="tertiary" onClick={copy}>
+							{copied === version ? t("copied") : t("copy")}
+						</Button>
+						{write !== undefined && (
+							<Button disabled={text === undefined} hierarchy="tertiary" onClick={edit} pending={action.pending}>
+								{state.phase === "running" ? t("pauseAndEdit") : t("edit")}
+							</Button>
+						)}
+						{write !== undefined && (
+							<Button
+								aria-expanded={saving}
+								disabled={text === undefined}
+								hierarchy="tertiary"
+								onClick={() => setSaving(!saving)}
+							>
+								{t("saveAs")}
+							</Button>
+						)}
+					</div>
+					{saving && write !== undefined && text !== undefined && (
+						<SaveAs
+							held={held}
+							key={version}
+							onDone={() => setSaving(false)}
+							start={state.saveTo.path || `docs/${fileNameOf(text)}`}
+							version={version}
+							write={write}
+						/>
+					)}
+					<ErrorLine text={error ?? action.error} />
+					{text === undefined || (compared && before === undefined)
+						? error === undefined && (
+								<p className={styles.quiet} data-print-exclude="">
+									{t("loading")}
+								</p>
+							)
+						: compared &&
+							(lines === undefined ? (
+								<p className={styles.quiet} data-print-exclude="">
+									{t("tooLong")}
+								</p>
+							) : (
+								<div className={styles.diff} data-plan-diff={version} data-print-exclude="">
+									{lines.map((line, at) => (
+										// biome-ignore lint/suspicious/noArrayIndexKey: the lines of one comparison never move.
+										<div className={line.kind === "same" ? undefined : styles[line.kind]} key={at}>
+											{line.text === "" ? " " : line.text}
+										</div>
+									))}
+								</div>
+							))}
+				</>
 			)}
-			<ErrorLine text={error ?? action.error} />
-			{text === undefined || (compared && before === undefined) ? (
-				error === undefined && <p className={styles.quiet}>{t("loading")}</p>
-			) : !compared ? (
-				<div className={styles.plan} data-plan={version}>
+			{text !== undefined && text !== "" && (
+				<div
+					className={styles.plan}
+					data-plan={version}
+					hidden={(draft !== null && write !== undefined) || compared}
+				>
 					<Passages
 						graph={shown.graph}
 						held={held}
@@ -135,17 +165,6 @@ export function Plan({ table, held, state, version, onPick }: PlanProps) {
 						version={version}
 						write={write}
 					/>
-				</div>
-			) : lines === undefined ? (
-				<p className={styles.quiet}>{t("tooLong")}</p>
-			) : (
-				<div className={styles.diff} data-plan-diff={version}>
-					{lines.map((line, at) => (
-						// biome-ignore lint/suspicious/noArrayIndexKey: the lines of one comparison never move.
-						<div className={line.kind === "same" ? undefined : styles[line.kind]} key={at}>
-							{line.text === "" ? " " : line.text}
-						</div>
-					))}
 				</div>
 			)}
 		</>
@@ -346,7 +365,7 @@ function Suggest({ held, write, version, quote, onDone }: SuggestProps) {
 		if (result.kind === "done") onDone();
 	};
 	return (
-		<div className={styles.field}>
+		<div className={styles.field} data-print-exclude="">
 			<textarea
 				aria-label={t("suggestion")}
 				// biome-ignore lint/a11y/noAutofocus: it opens on the person's press, to be written in.

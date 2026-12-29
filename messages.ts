@@ -35,6 +35,7 @@ export const messages = planTablePlugin.messages({
 		screenshot: "Save screenshot",
 		printPdf: "Print / save PDF",
 		printFailed: "The browser could not open the print dialog.",
+		printPlanLoading: "Wait until the selected plan version has loaded, then try printing again.",
 		screenshotFailed: "The browser could not save the board as a PNG. Try again or use a browser screenshot.",
 		piLook: "Pi default",
 		moveEarlier: (n: number) => `Move agent ${n} earlier`,
@@ -158,6 +159,7 @@ export const messages = planTablePlugin.messages({
 		screenshot: "Screenshot speichern",
 		printPdf: "Drucken / PDF speichern",
 		printFailed: "Der Browser konnte den Druckdialog nicht öffnen.",
+		printPlanLoading: "Warte, bis die gewählte Planversion geladen ist, und versuche es dann erneut.",
 		screenshotFailed:
 			"Der Browser konnte die Tafel nicht als PNG speichern. Versuche es erneut oder nutze die Screenshot-Funktion des Browsers.",
 		piLook: "Pi-Standard",
