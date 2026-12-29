@@ -32,6 +32,8 @@ export const messages = planTablePlugin.messages({
 		stoppedSeat: "Run ended",
 		removeAgent: (n: number) => `Remove agent ${n}`,
 		look: "Board style",
+		screenshot: "Save screenshot",
+		screenshotFailed: "The browser could not save the board as a PNG. Try again or use a browser screenshot.",
 		piLook: "Pi default",
 		moveEarlier: (n: number) => `Move agent ${n} earlier`,
 		moveLater: (n: number) => `Move agent ${n} later`,
@@ -151,6 +153,9 @@ export const messages = planTablePlugin.messages({
 		stoppedSeat: "Durchlauf beendet",
 		removeAgent: (n: number) => `Agent ${n} entfernen`,
 		look: "Tafelstil",
+		screenshot: "Screenshot speichern",
+		screenshotFailed:
+			"Der Browser konnte die Tafel nicht als PNG speichern. Versuche es erneut oder nutze die Screenshot-Funktion des Browsers.",
 		piLook: "Pi-Standard",
 		moveEarlier: (n: number) => `Agent ${n} nach vorne verschieben`,
 		moveLater: (n: number) => `Agent ${n} nach hinten verschieben`,

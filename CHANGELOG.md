@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.7.2]
+
+- **Save screenshot** downloads the scrollable board as a PNG, without the Pi sidebar or a server upload.
+
 ## [0.7.1]
 
 - **Go on for** opens a field for optional instructions, whether the plan has been accepted or is still awaiting a decision. Confirm to start the next turns with those instructions already recorded.

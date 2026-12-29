@@ -15,13 +15,14 @@ import {
 import { ModelPicker, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import { useMainConversation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { Transcript } from "@earendil-works/pi-roam/v1/web/transcript";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { NOTE_MAX, SeatsPlace, TableKind, TableView } from "./contract.ts";
 import { LookPicker, useBoardLook } from "./look.tsx";
 import { messages } from "./messages.ts";
 import { Plan } from "./plan-view.tsx";
 import { RoundControls } from "./round-controls.tsx";
 import { costOf, roundOf, seatOf, stateOf, type TableState, type Turn } from "./rules.ts";
+import { Screenshot } from "./screenshot.tsx";
 import { Setup } from "./setup.tsx";
 import styles from "./table.module.css";
 import { TablePicture } from "./table-picture.tsx";
@@ -39,12 +40,14 @@ export default defineFacet((_host, self) => {
 
 function Screen({ held, thing, workspace }: TableProps) {
 	const [look, setLook] = useBoardLook();
+	const board = useRef<HTMLDivElement>(null);
 	const state = useMemo(() => stateOf(held.data.data), [held.data.data]);
 	const { t } = useMessages(messages);
 	return (
-		<div className={styles.table} data-board-look={look} data-plan-table={state.phase}>
+		<div className={styles.table} data-board-look={look} data-plan-table={state.phase} ref={board}>
 			<div className={styles.lookBar}>
 				<LookPicker look={look} onChange={setLook} />
+				<Screenshot board={board} />
 			</div>
 			{state.phase !== "setup" ? (
 				<Work held={held} state={state} table={thing} workspace={workspace} />

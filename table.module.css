@@ -58,7 +58,10 @@
 }
 .lookBar {
 	display: flex;
+	flex-wrap: wrap;
+	align-items: start;
 	justify-content: flex-end;
+	gap: 8px;
 	margin: 0 auto 10px;
 	max-width: 1220px;
 }
@@ -73,6 +76,13 @@
 	background: var(--paper);
 	color: var(--muted);
 	font-size: 0.85rem;
+}
+
+.screenshot {
+	padding: 4px 8px;
+	border: 1px solid var(--stroke);
+	border-radius: var(--corner);
+	background: var(--paper);
 }
 
 .setup {

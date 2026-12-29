@@ -15,7 +15,7 @@ In Pi Roam on the Plugins page › **Add plugin**, or in a terminal:
 pi-roam plugin install git:github.com/jeamy/pi-roam-plan-table
 ```
 
-Add `@v0.7.1` to stay on that version. A plugin's server part runs with access to all data of your Pi: only install what
+Add `@v0.7.2` to stay on that version. A plugin's server part runs with access to all data of your Pi: only install what
 you trust.
 
 Choose a board style at the top: Pi default, Neon or Flight Plan (inspired by [Kurowire](https://github.com/pasevin/kurowire)). Before starting, use −1 and +1 on a card to move its model earlier or later in the turn order.
@@ -38,6 +38,7 @@ The table ends when a person accepts a version, which is possible at any time. I
 up (3 by default; a round is one turn of every agent), and can then go on for more. Two to six agents, each on a model of
 its own.
 
+- **Save screenshot:** download the whole scrollable board as a PNG in the current style, including content below the fold. Open any details you want shown first. It excludes the Pi sidebar and does not upload the image.
 - **Go on for:** optionally add instructions, then confirm the next rounds. This works before and after acceptance; the instructions reach the first new agent turn.
 - **The live board:** agent cards show who is working or waiting. Their sessions are one click away, and the turn matrix opens the version from each turn that changed the plan.
 - **The plan as a diagram:** the agents keep a Mermaid diagram of phases, steps and dependencies under the title. It is

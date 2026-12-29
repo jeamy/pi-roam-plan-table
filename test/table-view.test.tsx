@@ -165,3 +165,48 @@ it("offers optional round instructions, and starts only after confirmation", asy
 	await page.user.click(page.screen.getByRole("button", { name: "2 weitere Runden starten" }));
 	assert.deepEqual(starts.at(-1), { rounds: 2, text: "" });
 });
+
+it("downloads a PNG of the whole board, beyond the visible scroll area", async () => {
+	const page = await componentPage({ as: "viewer", viewport: { width: 900, height: 600, phone: false } });
+	page.show(await page.make(TableKind, { name: "Trip" }), TableView);
+	const button = await page.screen.findByRole("button", { name: "Save screenshot" });
+	const board = document.querySelector<HTMLElement>("[data-plan-table]")!;
+	const marker = document.createElement("div");
+	marker.style.cssText = "height: 850px; background: rgb(30, 180, 90);";
+	board.append(marker);
+	assert.ok(board.scrollHeight > board.clientHeight);
+	let output: Blob | undefined;
+	let filename: string | undefined;
+	const createURL = URL.createObjectURL;
+	const receive = (event: MouseEvent) => {
+		if (event.target instanceof HTMLAnchorElement && event.target.download.endsWith(".png")) {
+			filename = event.target.download;
+			event.preventDefault();
+		}
+	};
+	document.addEventListener("click", receive);
+	URL.createObjectURL = (blob) => {
+		if (blob instanceof Blob && blob.type === "image/png") output = blob;
+		return createURL.call(URL, blob);
+	};
+	try {
+		await page.user.click(button);
+		await waitFor(() => assert.match(filename ?? "", /^plan-table-.*\.png$/));
+		assert.ok(output);
+		const image = await createImageBitmap(output);
+		try {
+			assert.ok(image.height >= board.scrollHeight);
+			const canvas = new OffscreenCanvas(image.width, image.height);
+			const context = canvas.getContext("2d")!;
+			context.drawImage(image, 0, 0);
+			const y = Math.floor((board.scrollHeight - 80) * (image.height / board.scrollHeight));
+			assert.deepEqual([...context.getImageData(Math.floor(image.width / 2), y, 1, 1).data], [30, 180, 90, 255]);
+		} finally {
+			image.close();
+		}
+	} finally {
+		URL.createObjectURL = createURL;
+		document.removeEventListener("click", receive);
+		marker.remove();
+	}
+});

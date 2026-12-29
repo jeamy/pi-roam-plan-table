@@ -127,7 +127,9 @@ export function Setup({ held, workspace, write }: { held: Held; workspace: Works
 						value={rounds}
 					>
 						{numbers(1, ROUNDS_MAX).map((n) => (
-							<option key={n}>{n}</option>
+							<option key={n} value={n}>
+								{n}
+							</option>
 						))}
 					</select>
 					<div aria-live="polite" className={styles.quiet}>
