@@ -3,6 +3,10 @@
 Several AI agents develop one plan together, taking turns until you accept a version. A plugin for Pi Roam,
 in English and German. [Deutsche Fassung](README.de.md)
 
+![Plan Table 0.3 in Flight Plan style: version 4 accepted, instructions for the next round, agent cards, version history, Save as, and the plan diagram](docs/images/plan-table-03-board.png)
+
+*Plan Table 0.3 demo, replayed in English with scripted agents and a shortened plan.*
+
 ## Install
 
 In Pi Roam on the Plugins page › **Add plugin**, or in a terminal:
@@ -15,6 +19,13 @@ Add `@v0.7.1` to stay on that version. A plugin's server part runs with access t
 you trust.
 
 Choose a board style at the top: Pi default, Neon or Flight Plan (inspired by [Kurowire](https://github.com/pasevin/kurowire)). Before starting, use −1 and +1 on a card to move its model earlier or later in the turn order.
+
+<details>
+<summary>Screenshot: set up a run in Neon style</summary>
+
+![Setup board in Neon style: planning brief, number of rounds, and cards for choosing, adding, removing, and reordering agents](docs/images/plan-table-03-setup.png)
+
+</details>
 
 ## How it works
 

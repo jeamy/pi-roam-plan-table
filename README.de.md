@@ -3,6 +3,10 @@
 Mehrere Agenten entwickeln gemeinsam einen Plan, reihum an einem Tisch. Vorbild ist Tisch A („taking turns“) des
 codemode-forum in phi-spaces, ohne Abstimmungen und ohne zweiten Tisch.
 
+![Plan Table 0.3 im Stil Flight Plan: angenommene Version 4, Anweisungen für die nächste Runde, Agentenkarten, Versionsverlauf, Speicherformular und Plandiagramm](docs/images/plan-table-03-board.png)
+
+*Demo von Plan Table 0.3, auf Englisch mit Testagenten und gekürztem Plan nachgestellt.*
+
 ## Installieren
 
 In Pi Roam auf der Seite „Plugins“ › „Add plugin“, oder im Terminal:
@@ -15,6 +19,13 @@ Mit `@v0.7.1` am Ende bleibt es bei dieser Version. Der Server-Teil eines Plugin
 eigenen Pi: nur installieren, wem man vertraut.
 
 Wähle oben den Tafelstil: Pi-Standard, Neon oder Flight Plan (inspiriert von [Kurowire](https://github.com/pasevin/kurowire)). Vor dem Start verschiebst du das Modell einer Karte mit −1 und +1 in der Zugreihenfolge.
+
+<details>
+<summary>Screenshot: Planungsrunde im Stil Neon einrichten</summary>
+
+![Startansicht in Neon: Planungsauftrag, Rundenzahl und Karten zum Auswählen, Hinzufügen, Entfernen und Verschieben der Agenten](docs/images/plan-table-03-setup.png)
+
+</details>
 
 ## Ablauf
 
