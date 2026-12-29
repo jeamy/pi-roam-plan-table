@@ -7,6 +7,7 @@ import { ErrorLine, plugin, useAction, useMessages, usePageSlot } from "@earendi
 import { ModelPicker, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useId, useState } from "react";
+import { AgentCard } from "./agent-card.tsx";
 import { BRIEF_MAX, ROUNDS_DEFAULT, ROUNDS_MAX, Rounds, SEATS_DEFAULT, SEATS_MAX, SEATS_MIN } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { planTablePlugin } from "./plugin.ts";
@@ -47,10 +48,12 @@ export function Setup({ held, workspace, write }: { held: Held; workspace: Works
 	const [brief, setBrief] = useState("");
 	const [rounds, setRounds] = usePageSlot(LastRounds);
 	const [count, setCount] = useState<number>();
-	const [picked, setPicked] = useState<ReadonlyMap<number, ModelChoice>>(new Map());
+	const [picked, setPicked] = useState<ReadonlyMap<number, ModelChoice | null>>(new Map());
 	const preset = nearest.kind === "ready" ? (nearest.defaults?.model ?? null) : null;
 	const seats = count ?? (last.length >= SEATS_MIN ? last.length : SEATS_DEFAULT);
-	const models = numbers(0, seats - 1).map((at) => picked.get(at) ?? last[at] ?? preset);
+	const models = numbers(0, seats - 1).map((at) =>
+		picked.get(at) === undefined ? (last[at] ?? preset) : (picked.get(at) ?? null),
+	);
 	const chosen = models.filter((model) => model !== null);
 	const rows = offered.kind === "ready" ? offered.rows : undefined;
 	const gone = models.filter((model) => model !== null && !isOffered(rows, model));
@@ -62,14 +65,14 @@ export function Setup({ held, workspace, write }: { held: Held; workspace: Works
 	};
 	const remove = (seatAt: number) => {
 		const left = models.filter((_, at) => at !== seatAt);
-		setPicked(new Map(left.flatMap((model, at) => (model === null ? [] : [[at, model] as const]))));
+		setPicked(new Map(left.map((model, at) => [at, model] as const)));
 		setCount(seats - 1);
 	};
-	/** More seats get the last one's model, so that one model for all stays that. */
-	const resize = (n: number) => {
-		const model = models.at(-1);
-		if (model) setPicked((now) => new Map([...now, ...numbers(seats, n - 1).map((at) => [at, model] as const)]));
-		setCount(n);
+	/** A new seat uses the last visible model, also when the previous seat was empty. */
+	const add = () => {
+		if (seats >= SEATS_MAX) return;
+		setPicked((now) => new Map(now).set(seats, models.at(-1) ?? null));
+		setCount(seats + 1);
 	};
 	const start = async () => {
 		const result = await action.run((ctx) => write.start({ brief: brief.trim(), models: chosen, rounds }, ctx));
@@ -77,103 +80,147 @@ export function Setup({ held, workspace, write }: { held: Held; workspace: Works
 			setRecent([chosen, ...recent.filter((set) => !sameSet(set, chosen))].slice(0, RECENT_MAX));
 	};
 	return (
-		<div className={styles.setup}>
-			<div>{t("intro")}</div>
-			<div className={styles.field}>
-				<label className={styles.label} htmlFor={`${id}brief`}>
-					{t("brief")}
-				</label>
-				<textarea
-					id={`${id}brief`}
-					maxLength={BRIEF_MAX}
-					onChange={(event) => setBrief(event.currentTarget.value)}
-					rows={8}
-					value={brief}
-				/>
-				<div className={styles.quiet}>{t("briefHint")}</div>
-			</div>
-			<div className={styles.row}>
-				<label className={styles.label} htmlFor={`${id}seats`}>
-					{t("count")}
-				</label>
-				<select id={`${id}seats`} onChange={(event) => resize(Number(event.currentTarget.value))} value={seats}>
-					{numbers(SEATS_MIN, SEATS_MAX).map((n) => (
-						<option key={n}>{n}</option>
-					))}
-				</select>
-				<label className={styles.label} htmlFor={`${id}rounds`}>
-					{t("rounds")}
-				</label>
-				<select
-					id={`${id}rounds`}
-					onChange={(event) => setRounds(Number(event.currentTarget.value))}
-					value={rounds}
-				>
-					{numbers(1, ROUNDS_MAX).map((n) => (
-						<option key={n}>{n}</option>
-					))}
-				</select>
-				<span className={styles.quiet}>{t("cost", rounds * seats)}</span>
-			</div>
-			<div className={styles.field}>
-				<div className={styles.label}>{t("agents")}</div>
-				{recent.length > 0 && (
-					<div className={styles.row} data-recent>
-						<span className={styles.quiet}>{t("recent")}</span>
-						{recent.map((set) => (
-							<Button
-								disabled={rows === undefined || !set.every((model) => isOffered(rows, model))}
-								hierarchy="secondary"
-								key={set.map(keyOf).join(" ")}
-								onClick={() => seat(set)}
-							>
-								{set.map((model) => model.model.split("/").at(-1)).join(" · ")}
-							</Button>
-						))}
-					</div>
-				)}
-				<div className={styles.row} data-one-for-all>
-					<span className={styles.quiet}>{t("oneForAll")}</span>
-					<ModelPicker
-						addProvidersAt={workspace}
-						models={rows}
-						onChange={(choice) => seat(models.map(() => choice))}
-						value={one ?? null}
+		<form
+			className={styles.setup}
+			onSubmit={(event) => {
+				event.preventDefault();
+				if (ready && !action.pending) void start();
+			}}
+		>
+			<header className={styles.hero}>
+				<span className={styles.eyebrow}>{t("kindTitle")}</span>
+				<h1>{t("setupLabel")}</h1>
+				<p>{t("intro")}</p>
+			</header>
+			<div className={styles.setupLayout}>
+				<section className={`${styles.panel} ${styles.field}`}>
+					<label className={styles.heading} htmlFor={`${id}brief`}>
+						{t("brief")}
+					</label>
+					<textarea
+						aria-describedby={`${id}brief-hint`}
+						id={`${id}brief`}
+						maxLength={BRIEF_MAX}
+						onChange={(event) => setBrief(event.currentTarget.value)}
+						placeholder={t("briefPlaceholder")}
+						rows={6}
+						value={brief}
 					/>
-				</div>
-				{models.map((model, at) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: a seat is its place in the order.
-					<div className={styles.row} data-seat={at} key={at}>
-						<span className={styles.seat}>{t("agent", at + 1)}</span>
+					<div className={styles.quiet} id={`${id}brief-hint`}>
+						{t("briefHint")}
+					</div>
+				</section>
+				<section aria-labelledby={`${id}crew`} className={`${styles.panel} ${styles.crew}`}>
+					<header className={styles.panelHead}>
+						<h2 className={styles.heading} id={`${id}crew`}>
+							{t("agents")}
+						</h2>
+						<span aria-live="polite" className={styles.chip}>
+							{t("agentCount", seats)}
+						</span>
+					</header>
+					<ol className={styles.agentGrid}>
+						{models.map((model, at) => (
+							<AgentCard
+								caption={t(at === 0 ? "drafter" : "reviewer")}
+								control={
+									seats > SEATS_MIN && (
+										<button
+											aria-label={t("removeAgent", at + 1)}
+											className={styles.removeAgent}
+											onClick={() => remove(at)}
+											title={t("removeAgent", at + 1)}
+											type="button"
+										>
+											×
+										</button>
+									)
+								}
+								// biome-ignore lint/suspicious/noArrayIndexKey: the card is the ordered seat.
+								key={at}
+								name={t("agent", at + 1)}
+								number={at + 1}
+							>
+								<ModelPicker
+									addProvidersAt={workspace}
+									models={rows}
+									onChange={(choice) => setPicked((now) => new Map(now).set(at, choice))}
+									value={model}
+								/>
+								{rows !== undefined && model !== null && !isOffered(rows, model) && (
+									<span className={styles.problem}>{t("notOffered")}</span>
+								)}
+							</AgentCard>
+						))}
+						{seats < SEATS_MAX && (
+							<li className={styles.addSlot}>
+								<button className={styles.addAgent} onClick={add} type="button">
+									<span aria-hidden="true">＋</span>
+									{t("addAgent")}
+								</button>
+							</li>
+						)}
+					</ol>
+					<div className={styles.row} data-one-for-all>
+						<span className={styles.quiet}>{t("oneForAll")}</span>
 						<ModelPicker
 							addProvidersAt={workspace}
 							models={rows}
-							onChange={(choice) => setPicked((now) => new Map(now).set(at, choice))}
-							value={model}
+							onChange={(choice) => seat(models.map(() => choice))}
+							value={one ?? null}
 						/>
-						{rows !== undefined && model !== null && !isOffered(rows, model) && (
-							<span className={styles.problem}>{t("notOffered")}</span>
-						)}
-						{seats > SEATS_MIN && (
-							<Button aria-label={t("removeAgent", at + 1)} hierarchy="tertiary" onClick={() => remove(at)}>
-								×
-							</Button>
-						)}
+						{seats === SEATS_MAX && <span className={styles.quiet}>{t("addLimit", SEATS_MAX)}</span>}
 					</div>
-				))}
-				<ErrorLine
-					text={
-						offered.kind === "failed" ? offered.error : offered.kind === "unavailable" ? offered.why : undefined
-					}
-				/>
+					{recent.length > 0 && (
+						<div className={styles.row} data-recent>
+							<span className={styles.quiet}>{t("recent")}</span>
+							{recent.map((set) => (
+								<Button
+									disabled={rows === undefined || !set.every((model) => isOffered(rows, model))}
+									hierarchy="secondary"
+									key={set.map(keyOf).join(" ")}
+									onClick={() => seat(set)}
+								>
+									{set.map((model) => model.model.split("/").at(-1)).join(" · ")}
+								</Button>
+							))}
+						</div>
+					)}
+					<ErrorLine
+						text={
+							offered.kind === "failed"
+								? offered.error
+								: offered.kind === "unavailable"
+									? offered.why
+									: undefined
+						}
+					/>
+				</section>
 			</div>
-			<div className={styles.row}>
-				<Button disabled={!ready} hierarchy="primary" onClick={start} pending={action.pending}>
-					{t("start")}
-				</Button>
-				{chosen.length < seats && <span className={styles.quiet}>{t("chooseModels")}</span>}
-			</div>
+			<footer className={styles.runBar}>
+				<div className={styles.row}>
+					<label className={styles.label} htmlFor={`${id}rounds`}>
+						{t("rounds")}
+					</label>
+					<select
+						id={`${id}rounds`}
+						onChange={(event) => setRounds(Number(event.currentTarget.value))}
+						value={rounds}
+					>
+						{numbers(1, ROUNDS_MAX).map((n) => (
+							<option key={n}>{n}</option>
+						))}
+					</select>
+					<span className={styles.quiet}>{t("cost", rounds * seats)}</span>
+				</div>
+				<div className={styles.row}>
+					{chosen.length < seats && <span className={styles.quiet}>{t("chooseModels")}</span>}
+					<Button disabled={!ready} hierarchy="primary" pending={action.pending} type="submit">
+						{t("start")}
+					</Button>
+				</div>
+			</footer>
 			<ErrorLine text={action.error} />
-		</div>
+		</form>
 	);
 }

@@ -1,4 +1,4 @@
-# Plan-Tisch
+# Plan Table
 
 Mehrere Agenten entwickeln gemeinsam einen Plan, reihum an einem Tisch. Vorbild ist Tisch A („taking turns“) des
 codemode-forum in phi-spaces, ohne Abstimmungen und ohne zweiten Tisch.
@@ -11,7 +11,7 @@ In Pi Roam auf der Seite „Plugins“ › „Add plugin“, oder im Terminal:
 pi-roam plugin install git:github.com/jeamy/pi-roam-plan-table
 ```
 
-Mit `@v0.5.0` am Ende bleibt es bei dieser Version. Der Server-Teil eines Plugins läuft mit Zugriff auf alle Daten des
+Mit `@v0.6.0` am Ende bleibt es bei dieser Version. Der Server-Teil eines Plugins läuft mit Zugriff auf alle Daten des
 eigenen Pi: nur installieren, wem man vertraut.
 
 ## Ablauf
@@ -25,7 +25,7 @@ Der Tisch endet, wenn ein Mensch eine Version annimmt (jederzeit möglich), oder
 sind (Vorgabe 3; eine Runde ist ein Zug jedes Agenten). Dann lässt er sich für weitere Runden fortsetzen. Zwei bis sechs
 Agenten, jeder mit eigenem Modell.
 
-- **Der Tisch als Bild:** wer dran ist, an wen der Plan weitergeht, und ein Feld je Zug; ein Klick darauf zeigt die Version.
+- **Das Live-Board:** Agentenkarten zeigen, wer arbeitet oder wartet. Die Sitzungen sind direkt erreichbar, und die Zugübersicht öffnet die Version jedes Zugs, der den Plan geändert hat.
 - **Der Plan als Grafik:** die Agenten halten unter dem Titel ein Mermaid-Diagramm der Phasen, Schritte und
   Abhängigkeiten aktuell. Es gehört zum Text des Plans und wird mitkopiert.
 - **Dem Tisch etwas sagen:** gilt ab dem nächsten Zug für alle und geht den Agenten vor.
@@ -49,17 +49,25 @@ Werkzeuge wie jede andere.
 
 ## Anlegen
 
-In einem Projekt oder einer Sitzung über „+ Neu“ › Plan-Tisch. Ein Agent legt einen mit
+1. Im Projekt oder in einer Sitzung **+ Neu → Plan Table** wählen.
+2. Eintragen, was geplant werden soll, mit Zielen, Grenzen und den Dateien, die die Agenten dazu lesen sollen.
+3. Über **Agent hinzufügen** oder Entfernen ein Team aus zwei bis sechs Karten zusammenstellen. Das Modell pro Karte oder für alle auf einmal wählen.
+4. Runden festlegen und **Starten** drücken. Die erste Karte entwirft, die folgenden prüfen und überarbeiten reihum.
+
+Die Kartenoberfläche ist von [Kurowire](https://github.com/pasevin/kurowire) inspiriert, benötigt es aber nicht. Die feste
+Zugfolge und menschliche Freigabe bleiben. Vorhandene Pläne bleiben erhalten; die Plugin-ID bleibt `w1.plan-table`.
+
+Ein Agent legt einen Tisch mit
 `w1__plan_table__table__make({ name, brief, models, rounds? })` an und liest ihn mit `w1__plan_table__table__read`;
 annehmen kann nur ein Mensch, der Agent bekommt dann eine Nachricht.
 
 > **Tipp: Frag deinen Agenten.** Eine Einstellungsdatei gibt es nicht: Auftrag, Modelle, Agenten und Runden wählt man beim
-> Start. Das kann auch ein Agent übernehmen, zum Beispiel: *„Leg einen Plan-Tisch für den Umzug unseres Shops an, mit drei
+> Start. Das kann auch ein Agent übernehmen, zum Beispiel: *„Erstelle einen Plan Table für den Umzug unseres Shops mit drei
 > verschiedenen Modellen und zwei Runden. Zeig mir vorher den Auftrag.“* Er erklärt dir auch die Möglichkeiten.
 
 ## Technik
 
-- Jeder Agent hat eine eigene Sitzung. Die Sitzungen eines Tischs liegen zusammen in einem Ort „Plan-Tisch: …“ neben der
+- Jeder Agent hat eine eigene Sitzung. Die Sitzungen eines Tischs liegen zusammen in einem Ort „Plan Table: …“ neben der
   Sitzung oder im Projekt des Tischs. Wird der Tisch gelöscht, bleiben sie; den Ort archiviert man von Hand.
 - Ein Tisch in einer Sitzung lässt seine Agenten in deren Ordner arbeiten, sonst gelten die Vorgaben des Projekts.
 - `rules.ts` entscheidet alles ohne Ein- und Ausgabe, `drive.ts` gibt die Züge, `store.ts` hält Zustand und Versionen.

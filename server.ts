@@ -152,7 +152,7 @@ export default defineFacet((host) => {
 									text:
 										`The user accepted version ${version} of the plan at the plan table ${table}. ` +
 										`Read it with w1__plan_table__table__read.${where}`,
-									author: { ...PLUGIN, name: "Plan-Tisch" },
+									author: { ...PLUGIN, name: "Plan Table" },
 									requestId: `${table}:accepted:${epochNow()}`,
 								},
 								root,

@@ -64,9 +64,9 @@ function Work({ held, state, table, workspace }: WorkProps & { table: string }) 
 				<Reseat held={held} key={state.turn} state={state} workspace={workspace} write={held.can.write} />
 			)}
 			<TablePicture onPick={setPicked} state={state} />
-			<Live state={state} />
 			<div className={styles.columns}>
-				<section>
+				<section className={styles.panel}>
+					<h2 className={styles.heading}>{t("planPanel")}</h2>
 					{version === 0 ? (
 						<p className={styles.quiet}>{t("noPlan")}</p>
 					) : (
@@ -159,8 +159,9 @@ function Head({ held, state, version }: { held: Held; state: TableState; version
 	const time = new Date(state.startedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 	const stopped = phase === "paused" || phase === "failed";
 	return (
-		<div className={styles.head}>
-			<div>
+		<header className={`${styles.head} ${styles.panel}`} data-phase={phase}>
+			<span className={styles.eyebrow}>{t("kindTitle")}</span>
+			<output>
 				<span className={styles.status}>{status}</span>{" "}
 				{phase === "running" && <span className={styles.quiet}>{t("since", time)}</span>}
 				{costOf(state) > 0 && (
@@ -168,8 +169,12 @@ function Head({ held, state, version }: { held: Held; state: TableState; version
 						{t("spent", costOf(state))}
 					</span>
 				)}
-			</div>
+			</output>
 			{phase === "failed" && <div className={styles.problem}>{state.error}</div>}
+			<details className={styles.briefPreview}>
+				<summary>{t("briefPanel")}</summary>
+				<p>{state.brief}</p>
+			</details>
 			<div className={styles.row}>
 				{decide !== undefined && version > 0 && state.accepted !== version && (
 					<Button
@@ -243,7 +248,7 @@ function Head({ held, state, version }: { held: Held; state: TableState; version
 				</div>
 			)}
 			<ErrorLine text={action.error} />
-		</div>
+		</header>
 	);
 }
 
@@ -291,7 +296,9 @@ function Turns({ held, state, onPick }: { held: Held; state: TableState; onPick:
 		));
 	const working = state.phase === "running" || state.phase === "paused" || state.phase === "failed";
 	return (
-		<section className={styles.side}>
+		<section className={`${styles.side} ${styles.panel}`}>
+			<h2 className={styles.heading}>{t("activityPanel")}</h2>
+			<Live state={state} />
 			{held.can.write !== undefined && <Say held={held} write={held.can.write} />}
 			<div className={styles.label}>{t("turns")}</div>
 			{notes(state.turn)}

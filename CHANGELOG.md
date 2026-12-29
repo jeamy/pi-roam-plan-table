@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.0]
+
+- Renamed the plugin to **Plan Table** in both languages; the plugin ID and existing plans stay the same.
+- Set up a run on a card-based board: enter the brief, add or remove agents (two to six), choose each model and set the round limit.
+- During a run, see the active agent, jump to its session or a plan version, and read the plan and activity side by side on wider screens.
+
 ## [0.5.0]
 
 - **Save as…** writes a version of the plan into a Markdown file where the agents work. The version accepted later is

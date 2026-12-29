@@ -49,7 +49,7 @@ const REACH_MS = 60_000;
 /** How long a look waits for what the session spent. */
 const SPEND_MS = 5_000;
 
-const AUTHOR = { kind: "plugin", plugin: planTablePlugin.name, name: "Plan-Tisch" } as const;
+const AUTHOR = { kind: "plugin", plugin: planTablePlugin.name, name: "Plan Table" } as const;
 const wordsOf = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 1_000);
 
 export function serveDrive(host: FacetHost<PiRoamPrincipal>): void {
@@ -84,7 +84,7 @@ export function serveDrive(host: FacetHost<PiRoamPrincipal>): void {
 						const made = await makeWorkspace(
 							things,
 							SeatsPlace,
-							{ workspace: home.parent, name: `Plan-Tisch: ${name}`.slice(0, 200), input, by: source },
+							{ workspace: home.parent, name: `Plan Table: ${name}`.slice(0, 200), input, by: source },
 							root,
 						);
 						place = made.workspace;

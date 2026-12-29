@@ -1,6 +1,6 @@
-# Plan-Tisch
+# Plan Table
 
-A plan table: several AI agents develop one plan together, taking turns at a table, until a person accepts it. A plugin for Pi Roam,
+Several AI agents develop one plan together, taking turns until you accept a version. A plugin for Pi Roam,
 in English and German. [Deutsche Fassung](README.de.md)
 
 ## Install
@@ -11,7 +11,7 @@ In Pi Roam on the Plugins page › **Add plugin**, or in a terminal:
 pi-roam plugin install git:github.com/jeamy/pi-roam-plan-table
 ```
 
-Add `@v0.5.0` to stay on that version. A plugin's server part runs with access to all data of your Pi: only install what
+Add `@v0.6.0` to stay on that version. A plugin's server part runs with access to all data of your Pi: only install what
 you trust.
 
 ## How it works
@@ -25,7 +25,7 @@ The table ends when a person accepts a version, which is possible at any time. I
 up (3 by default; a round is one turn of every agent), and can then go on for more. Two to six agents, each on a model of
 its own.
 
-- **The table as a picture:** whose turn it is, where the plan goes next, and a field per turn that opens its version.
+- **The live board:** agent cards show who is working or waiting. Their sessions are one click away, and the turn matrix opens the version from each turn that changed the plan.
 - **The plan as a diagram:** the agents keep a Mermaid diagram of phases, steps and dependencies under the title. It is
   part of the plan's text.
 - **Live:** what the agent whose turn it is does right now.
@@ -47,7 +47,15 @@ other.
 
 ## Make one
 
-In a project or a session: **+ New** › Plan table. An agent makes one with
+1. In a project or a session, choose **+ New → Plan Table**.
+2. Enter what to plan, including goals, limits and any files the agents should read.
+3. Click **Add agent** or remove a card to make a team of two to six. Pick a model on each card or one model for all.
+4. Set the number of rounds and press **Start**. The first card drafts; the following agents review and revise in order.
+
+The card-based layout is inspired by [Kurowire](https://github.com/pasevin/kurowire), but runs independently of it. It keeps
+Plan Table's fixed turn order and human approval. Existing tables carry over; the plugin ID stays `w1.plan-table`.
+
+An agent makes a table with
 `w1__plan_table__table__make({ name, brief, models, rounds? })` and reads it with `w1__plan_table__table__read`. Only a
 person can accept a plan; the agent that made the table then gets a message.
 
@@ -57,7 +65,7 @@ person can accept a plan; the agent that made the table then gets a message.
 
 ## Good to know
 
-- Every agent has a session of its own. A table's sessions are together in a place "Plan-Tisch: …" beside the table's
+- Every agent has a session of its own. A table's sessions are together in a place "Plan Table: …" beside the table's
   session, or in its project. They stay when the table is deleted; archive the place by hand.
 - A table in a session lets its agents work in that session's folder. Elsewhere the project's defaults apply.
 - After a restart Pi goes on with the turn under way.
