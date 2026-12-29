@@ -67,3 +67,16 @@
 	outline: 2px solid currentColor;
 	outline-offset: -4px;
 }
+
+@media print {
+	[data-plan-table-print] .timeline {
+		overflow: visible;
+	}
+	[data-plan-table-print] :is(.field, .fieldAccepted, .fieldWrote) {
+		min-width: 0;
+	}
+	[data-plan-table-print] .fieldAccepted {
+		outline: 1px solid var(--good);
+		outline-offset: -3px;
+	}
+}

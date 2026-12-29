@@ -1,0 +1,96 @@
+.printBoard {
+	display: none;
+}
+
+@page plan-table {
+	size: A4;
+	margin: 13mm;
+}
+
+@media print {
+	html:has(body > .printBoard),
+	body:has(> .printBoard) {
+		display: block;
+		position: static;
+		margin: 0;
+		padding: 0;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		background: white;
+	}
+	body:has(> .printBoard) > :not(.printBoard) {
+		display: none;
+	}
+	.printBoard[data-plan-table-print] {
+		--ink: #15181c;
+		--paper: #fff;
+		--stroke: #8d9297;
+		--accent: #20588b;
+		--good: #21573c;
+		--warn: #694909;
+		--bad: #962530;
+		--muted: #40454b;
+		display: block;
+		page: plan-table;
+		color-scheme: light;
+		color: var(--ink);
+		background: white;
+		width: auto;
+		height: auto;
+		padding: 0;
+		overflow: visible;
+		container-type: normal;
+		font:
+			11pt / 1.4 system-ui,
+			sans-serif;
+		overflow-wrap: anywhere;
+	}
+	.printBoard :is(header, section, details, ul, ol) {
+		max-width: none;
+		break-inside: auto;
+	}
+	.printBoard :is(h1, h2, h3, summary) {
+		break-after: avoid;
+		break-inside: avoid;
+	}
+	.printBoard h1 {
+		font-size: 19pt;
+		line-height: 1.2;
+		margin: 8pt 0 6pt;
+	}
+	.printBoard h2 {
+		font-size: 14pt;
+		line-height: 1.25;
+		margin: 7pt 0 4pt;
+	}
+	.printBoard h3 {
+		font-size: 12pt;
+	}
+	.printBoard p {
+		orphans: 2;
+		widows: 2;
+	}
+	.printBoard :is(pre, code) {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	.printBoard :is(img, svg, table) {
+		max-width: 100%;
+	}
+	.printBoard :is(figure, tr, [data-seat]) {
+		break-inside: avoid;
+	}
+	.printBoard [data-plan-graph] {
+		break-inside: avoid;
+	}
+	.printBoard [data-plan-graph] svg {
+		max-height: 220mm;
+	}
+	.printBoard table {
+		width: 100%;
+	}
+	.printBoard th {
+		white-space: normal;
+	}
+}

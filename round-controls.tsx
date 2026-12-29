@@ -31,7 +31,7 @@ export function RoundControls({
 	};
 	return (
 		<>
-			<div className={styles.row}>
+			<div className={styles.row} data-print-exclude="">
 				<Button
 					aria-controls={open ? `${id}-form` : undefined}
 					aria-expanded={open}
@@ -58,6 +58,7 @@ export function RoundControls({
 			{open && (
 				<form
 					className={styles.moreForm}
+					data-print-exclude=""
 					id={`${id}-form`}
 					onSubmit={(event) => {
 						event.preventDefault();

@@ -20,6 +20,7 @@ import { NOTE_MAX, SeatsPlace, TableKind, TableView } from "./contract.ts";
 import { LookPicker, useBoardLook } from "./look.tsx";
 import { messages } from "./messages.ts";
 import { Plan } from "./plan-view.tsx";
+import { PrintBoard } from "./print-board.tsx";
 import { RoundControls } from "./round-controls.tsx";
 import { costOf, roundOf, seatOf, stateOf, type TableState, type Turn } from "./rules.ts";
 import { Screenshot } from "./screenshot.tsx";
@@ -48,6 +49,7 @@ function Screen({ held, thing, workspace }: TableProps) {
 			<div className={styles.lookBar}>
 				<LookPicker look={look} onChange={setLook} />
 				<Screenshot board={board} />
+				<PrintBoard board={board} />
 			</div>
 			{state.phase !== "setup" ? (
 				<Work held={held} state={state} table={thing} workspace={workspace} />
@@ -354,7 +356,7 @@ function Say({ held, write }: { held: Held; write: Write }) {
 		if (result.kind === "done") setText("");
 	};
 	return (
-		<div className={styles.field}>
+		<div className={styles.field} data-print-exclude="">
 			<label className={styles.label} htmlFor={id}>
 				{t("note")}
 			</label>

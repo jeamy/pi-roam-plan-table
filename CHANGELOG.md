@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.7.3]
+
+- **Print / save PDF** lays out the table on pages with selectable text and its diagram, without the Pi sidebar or a raster screenshot.
+
 ## [0.7.2]
 
 - **Save screenshot** downloads the scrollable board as a PNG, without the Pi sidebar or a server upload.

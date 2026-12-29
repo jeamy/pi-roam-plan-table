@@ -89,7 +89,7 @@ export function Plan({ table, held, state, version, onPick }: PlanProps) {
 						))}
 				</select>
 				{version > 1 && (
-					<label>
+					<label data-print-exclude="">
 						<input checked={changes} onChange={() => setChanges(!changes)} type="checkbox" /> {t("changes")}
 					</label>
 				)}

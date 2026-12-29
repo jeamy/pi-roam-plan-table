@@ -557,3 +557,31 @@
 .head > .row:empty {
 	display: none;
 }
+
+@media print {
+	.table[data-plan-table-print] :is(.head, .setup, .setupLayout, .columns, .side, .crew) {
+		display: block;
+	}
+	.table[data-plan-table-print] :is(.panel, .runBar) {
+		background: transparent;
+		padding: 8px;
+		margin-bottom: 12px;
+	}
+	.table[data-plan-table-print] :is(.head, .side) > * + * {
+		margin-top: 6px;
+	}
+	.table[data-plan-table-print] .agentGrid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 8px;
+	}
+	.table[data-plan-table-print] .agentCard {
+		box-shadow: none;
+		background: transparent;
+	}
+	.table[data-plan-table-print] .agentCard::after {
+		display: none;
+	}
+	.table[data-plan-table-print] :is(.graph, .plan) {
+		overflow: visible;
+	}
+}

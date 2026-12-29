@@ -210,3 +210,28 @@ it("downloads a PNG of the whole board, beyond the visible scroll area", async (
 		marker.remove();
 	}
 });
+
+it("prints only a temporary paper layout, not the live app", async () => {
+	const page = await componentPage({ as: "viewer" });
+	page.show(await page.make(TableKind, { name: "Trip" }), TableView);
+	const print = await page.screen.findByRole("button", { name: "Print / save PDF" });
+	const normalPrint = window.print;
+	let copy: HTMLElement | null = null;
+	window.print = () => {
+		copy = document.querySelector("body > [data-plan-table-print]");
+	};
+	try {
+		await page.user.click(print);
+		assert.ok(copy);
+		const paper = copy as HTMLElement;
+		assert.equal(getComputedStyle(paper).display, "none", "not visible in the interactive page");
+		assert.ok(paper.textContent?.includes("The table hasn't started yet."));
+		assert.equal(paper.querySelectorAll("button").length, 0);
+		window.dispatchEvent(new Event("afterprint"));
+		assert.equal(document.querySelector("[data-plan-table-print]"), null);
+		assert.ok(print.isConnected, "the original table stays open");
+	} finally {
+		window.print = normalPrint;
+		window.dispatchEvent(new Event("afterprint"));
+	}
+});

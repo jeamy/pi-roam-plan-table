@@ -33,6 +33,8 @@ export const messages = planTablePlugin.messages({
 		removeAgent: (n: number) => `Remove agent ${n}`,
 		look: "Board style",
 		screenshot: "Save screenshot",
+		printPdf: "Print / save PDF",
+		printFailed: "The browser could not open the print dialog.",
 		screenshotFailed: "The browser could not save the board as a PNG. Try again or use a browser screenshot.",
 		piLook: "Pi default",
 		moveEarlier: (n: number) => `Move agent ${n} earlier`,
@@ -154,6 +156,8 @@ export const messages = planTablePlugin.messages({
 		removeAgent: (n: number) => `Agent ${n} entfernen`,
 		look: "Tafelstil",
 		screenshot: "Screenshot speichern",
+		printPdf: "Drucken / PDF speichern",
+		printFailed: "Der Browser konnte den Druckdialog nicht öffnen.",
 		screenshotFailed:
 			"Der Browser konnte die Tafel nicht als PNG speichern. Versuche es erneut oder nutze die Screenshot-Funktion des Browsers.",
 		piLook: "Pi-Standard",
