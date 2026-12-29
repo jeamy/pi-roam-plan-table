@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.7.1]
+
+- **Go on for** opens a field for optional instructions, whether the plan has been accepted or is still awaiting a decision. Confirm to start the next turns with those instructions already recorded.
+
 ## [0.7.0]
 
 - A wired planning board with a brief, round budget and numbered agent cards. Move a model earlier or later in the turn order before starting the run.

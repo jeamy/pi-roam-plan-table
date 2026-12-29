@@ -122,7 +122,7 @@ export type Event =
 	| { readonly kind: "resume" }
 	| { readonly kind: "skip" }
 	| { readonly kind: "reseat"; readonly model: ModelChoice }
-	| { readonly kind: "more"; readonly rounds: number }
+	| { readonly kind: "more"; readonly rounds: number; readonly text?: string }
 	| { readonly kind: "accept"; readonly version: number };
 
 export const seatOf = (state: TableState, turn = state.turn) => turn % Math.max(1, state.seats.length);
@@ -219,15 +219,18 @@ export function reduce(state: TableState, event: Event, now: number): TableState
 				...given,
 				seats: state.seats.map((seat, at) => (at === seatOf(state) ? { model: event.model, session: "" } : seat)),
 			};
-		case "more":
+		case "more": {
 			if (state.phase !== "waiting" && state.phase !== "accepted") return undefined;
+			const text = event.text?.trim() ?? "";
 			// A table accepted before its rounds were used up counts on from where it stopped.
 			return {
 				...state,
 				...given,
 				accepted: 0,
 				rounds: Math.ceil(state.turn / state.seats.length) + event.rounds,
+				notes: text === "" ? state.notes : [...state.notes, { text, turn: state.turn }],
 			};
+		}
 		case "accept":
 			if (state.phase === "setup" || event.version < 1 || event.version > state.versions) return undefined;
 			return { ...state, phase: "accepted", accepted: event.version, error: "" };

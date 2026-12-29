@@ -66,6 +66,16 @@ describe("turns", () => {
 		assert.deepEqual([more.phase, more.accepted, seatOf(more), more.rounds], ["running", 0, 1, 2]);
 	});
 
+	it("includes the instructions in the very first turn of a continuation and ignores blank instructions", () => {
+		const running = answer(after(NEW_TABLE, START), "v1");
+		const accepted = after(running, { kind: "accept", version: 1 });
+		assert.equal(reduce(running, { kind: "more", rounds: 1, text: "Never store this" }, 1), undefined);
+		const more = after(accepted, { kind: "more", rounds: 1, text: "  Use rail. " });
+		assert.deepEqual(more.notes, [{ turn: accepted.turn, text: "Use rail." }]);
+		assert.match(promptOf(more, "v1"), /<note number="1">\nUse rail\.\n<\/note>/);
+		assert.equal(after(accepted, { kind: "more", rounds: 1, text: "  " }).notes.length, 0);
+	});
+
 	it("take no outcome of an attempt given again", () => {
 		const first = after(NEW_TABLE, START);
 		const again = after(after(first, { kind: "pause" }), { kind: "resume" });

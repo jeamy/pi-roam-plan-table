@@ -34,7 +34,7 @@ import {
 import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
 import { type TableId, TableKind } from "../contract.ts";
 import { spentBy } from "../drive.ts";
-import { stateOf, type TableState } from "../rules.ts";
+import { promptOf, stateOf, type TableState } from "../rules.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
@@ -197,4 +197,19 @@ it("saves the accepted plan where the brief says, and any version where a person
 		assert.equal(await readFile(join(folder, "other.md"), "utf8"), "mine");
 	};
 	await atTable([[told], ["<plan unchanged/>"]], 1, run, brief);
+});
+
+it("records more-round instructions both before and after acceptance", async () => {
+	await atTable([[says("# Trip"), "<plan unchanged/>"], ["<plan unchanged/>"]], 1, async (ref, reaches, ctx) => {
+		await reaches("the first round", (state) => state.phase === "waiting");
+		const write = withTicks(ref, "write")!;
+		await write.moreWithNote({ rounds: 1, text: "  Avoid toll roads.  " }, ctx);
+		const round2 = await reaches("the second round", (state) => state.phase === "waiting" && state.turn === 4);
+		assert.deepEqual(round2.notes, [{ text: "Avoid toll roads.", turn: 2 }]);
+		await withTicks(ref, "decide")!.accept({ version: 1 }, ctx);
+		await write.moreWithNote({ rounds: 1, text: "Start after 10 am." }, ctx);
+		const round3 = await reaches("the third round", (state) => state.phase === "waiting" && state.turn === 6);
+		assert.deepEqual(round3.notes, [...round2.notes, { text: "Start after 10 am.", turn: 4 }]);
+		assert.match(promptOf(round3, "# Trip"), /Avoid toll roads\.[\s\S]*Start after 10 am\./);
+	});
 });

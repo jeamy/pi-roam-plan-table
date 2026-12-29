@@ -7,6 +7,7 @@ import { componentOf } from "@earendil-works/pi-roam/v1/web";
 import { ModelPicker } from "@earendil-works/pi-roam/v1/web/providers";
 import { fireEvent, waitFor } from "@testing-library/dom";
 import { TableKind, TableView } from "../contract.ts";
+import { RoundControls } from "../round-controls.tsx";
 import { NEW_TABLE, reduce } from "../rules.ts";
 import { TablePicture } from "../table-picture.tsx";
 
@@ -137,4 +138,30 @@ it("marks only the active seat and opens the version from the turn matrix", asyn
 	assert.equal(version.getAttribute("aria-pressed"), "true");
 	await page.user.click(version);
 	assert.equal(picked, 1);
+});
+
+it("offers optional round instructions, and starts only after confirmation", async () => {
+	const page = await componentPage({ language: "de" });
+	const starts: { rounds: number; text: string }[] = [];
+	page.render(<RoundControls pending={false} onStart={(rounds, text) => starts.push({ rounds, text })} />);
+	const more = await page.screen.findByRole("button", { name: "Weiter für" });
+	assert.equal(page.screen.queryByRole("textbox"), null);
+	await page.user.click(more);
+	const input = page.screen.getByRole("textbox", { name: "Weitere Anweisungen (optional)" });
+	assert.equal(document.activeElement, input);
+	assert.deepEqual(starts, []);
+	await page.user.type(input, "Nicht senden");
+	await page.user.click(page.screen.getByRole("button", { name: "Abbrechen" }));
+	assert.equal(page.screen.queryByRole("textbox"), null);
+	assert.equal(document.activeElement, more);
+	assert.deepEqual(starts, []);
+	await page.user.click(more);
+	await page.user.type(page.screen.getByRole("textbox"), "  PDF prüfen  ");
+	fireEvent.change(page.screen.getByLabelText("Runden"), { target: { value: "2" } });
+	await page.user.click(page.screen.getByRole("button", { name: "2 weitere Runden starten" }));
+	assert.deepEqual(starts, [{ rounds: 2, text: "PDF prüfen" }]);
+	await page.user.click(page.screen.getByRole("button", { name: "Abbrechen" }));
+	await page.user.click(more);
+	await page.user.click(page.screen.getByRole("button", { name: "2 weitere Runden starten" }));
+	assert.deepEqual(starts.at(-1), { rounds: 2, text: "" });
 });

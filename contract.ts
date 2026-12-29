@@ -92,7 +92,7 @@ const TableKindV3 = TableKindV2.evolve((edit) =>
 const Path = str({ min: 1, max: PATH_MAX });
 
 /** Version 4: the plan saved into a file, at once and when it is accepted. */
-export const TableKind = TableKindV3.evolve((edit) =>
+const TableKindV4 = TableKindV3.evolve((edit) =>
 	edit
 		/** Writes a version into a Markdown file, and remembers the path for the version accepted later. */
 		.addMethod(
@@ -108,6 +108,26 @@ export const TableKind = TableKindV3.evolve((edit) =>
 				...(["save", "saveTo"] as const),
 			],
 		}),
+);
+/** Version 5: starts more rounds and records the person's instructions in the same change. */
+export const TableKind = TableKindV4.evolve((edit) =>
+	edit.addMethod("moreWithNote", obj({ rounds: Rounds, text: str({ max: NOTE_MAX }) }), nul()).changeTick("write", {
+		gives: [
+			"read",
+			"start",
+			"note",
+			"pause",
+			"resume",
+			"skip",
+			"more",
+			"reseat",
+			"suggest",
+			"edit",
+			"save",
+			"saveTo",
+			"moreWithNote",
+		],
+	}),
 );
 export type TableId = IdOf<typeof TableKind>;
 export const TableId = str<TableId>();

@@ -16,15 +16,16 @@ import { ModelPicker, useSessionModels } from "@earendil-works/pi-roam/v1/web/pr
 import { useMainConversation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { Transcript } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useId, useMemo, useState } from "react";
-import { NOTE_MAX, ROUNDS_MAX, SeatsPlace, TableKind, TableView } from "./contract.ts";
+import { NOTE_MAX, SeatsPlace, TableKind, TableView } from "./contract.ts";
 import { LookPicker, useBoardLook } from "./look.tsx";
 import { messages } from "./messages.ts";
 import { Plan } from "./plan-view.tsx";
+import { RoundControls } from "./round-controls.tsx";
 import { costOf, roundOf, seatOf, stateOf, type TableState, type Turn } from "./rules.ts";
 import { Setup } from "./setup.tsx";
 import styles from "./table.module.css";
 import { TablePicture } from "./table-picture.tsx";
-import { type Held, numbers, type TableProps, type Write } from "./view-types.ts";
+import type { Held, TableProps, Write } from "./view-types.ts";
 
 export default defineFacet((_host, self) => {
 	thingPage(self, TableKind, {
@@ -149,7 +150,6 @@ function LiveTranscript({ session }: { session: SessionId }) {
 function Head({ held, state, version }: { held: Held; state: TableState; version: number }) {
 	const { t } = useMessages(messages);
 	const action = useAction(held);
-	const [rounds, setRounds] = useState(1);
 	const { write, decide } = held.can;
 	const { phase } = state;
 	const agent = seatOf(state) + 1;
@@ -205,25 +205,14 @@ function Head({ held, state, version }: { held: Held; state: TableState; version
 						</Button>
 					</>
 				)}
-				{write !== undefined && (phase === "waiting" || phase === "accepted") && (
-					<>
-						<Button hierarchy="secondary" onClick={() => action.run((ctx) => write.more({ rounds }, ctx))}>
-							{t("more")}
-						</Button>
-						<select
-							aria-label={t("rounds")}
-							onChange={(event) => setRounds(Number(event.currentTarget.value))}
-							value={rounds}
-						>
-							{numbers(1, ROUNDS_MAX).map((n) => (
-								<option key={n} value={n}>
-									{t("moreRounds", n)}
-								</option>
-							))}
-						</select>
-					</>
-				)}
 			</div>
+			{write !== undefined && (phase === "waiting" || phase === "accepted") && (
+				<RoundControls
+					key={phase}
+					pending={action.pending}
+					onStart={(rounds, text) => void action.run((ctx) => write.moreWithNote({ rounds, text }, ctx))}
+				/>
+			)}
 			{state.saveError !== "" ? (
 				<div className={styles.problem} role="alert">
 					{t("notSaved", state.saveTo.path)} {state.saveError === "exists" ? t("isThere") : state.saveError}

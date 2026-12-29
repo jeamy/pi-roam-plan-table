@@ -534,3 +534,16 @@
 	cursor: default;
 	opacity: 0.5;
 }
+.moreForm {
+	display: grid;
+	gap: 8px;
+	max-width: 720px;
+	padding: 12px;
+	border: 1px solid var(--stroke);
+	border-inline-start: 3px solid var(--accent);
+	border-radius: var(--corner);
+	background: color-mix(in srgb, var(--accent) 4%, var(--paper));
+}
+.head > .row:empty {
+	display: none;
+}

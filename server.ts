@@ -130,6 +130,10 @@ export default defineFacet((host) => {
 					await apply({ kind: "more", rounds }, ctx);
 					return null;
 				},
+				moreWithNote: async ({ rounds, text }, ctx) => {
+					await apply({ kind: "more", rounds, text }, ctx);
+					return null;
+				},
 				accept: async ({ version }, ctx) => {
 					const accepted = await halt({ kind: "accept", version }, ctx);
 					const { startedBy, saveTo } = accepted;
