@@ -17,6 +17,7 @@ import { useMainConversation } from "@earendil-works/pi-roam/v1/web/sessions";
 import { Transcript } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useId, useMemo, useState } from "react";
 import { NOTE_MAX, ROUNDS_MAX, SeatsPlace, TableKind, TableView } from "./contract.ts";
+import { LookPicker, useBoardLook } from "./look.tsx";
 import { messages } from "./messages.ts";
 import { Plan } from "./plan-view.tsx";
 import { costOf, roundOf, seatOf, stateOf, type TableState, type Turn } from "./rules.ts";
@@ -36,10 +37,14 @@ export default defineFacet((_host, self) => {
 });
 
 function Screen({ held, thing, workspace }: TableProps) {
+	const [look, setLook] = useBoardLook();
 	const state = useMemo(() => stateOf(held.data.data), [held.data.data]);
 	const { t } = useMessages(messages);
 	return (
-		<div className={styles.table} data-plan-table={state.phase}>
+		<div className={styles.table} data-board-look={look} data-plan-table={state.phase}>
+			<div className={styles.lookBar}>
+				<LookPicker look={look} onChange={setLook} />
+			</div>
 			{state.phase !== "setup" ? (
 				<Work held={held} state={state} table={thing} workspace={workspace} />
 			) : held.can.write === undefined ? (
@@ -63,7 +68,7 @@ function Work({ held, state, table, workspace }: WorkProps & { table: string }) 
 			{held.can.write !== undefined && (state.phase === "failed" || state.phase === "paused") && (
 				<Reseat held={held} key={state.turn} state={state} workspace={workspace} write={held.can.write} />
 			)}
-			<TablePicture onPick={setPicked} state={state} />
+			<TablePicture onPick={setPicked} selectedVersion={version} state={state} />
 			<div className={styles.columns}>
 				<section className={styles.panel}>
 					<h2 className={styles.heading}>{t("planPanel")}</h2>

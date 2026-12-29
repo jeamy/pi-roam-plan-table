@@ -8,9 +8,9 @@ import { seatOf, type TableState } from "./rules.ts";
 import common from "./table.module.css";
 import styles from "./table-picture.module.css";
 
-type Props = { state: TableState; onPick: (version: number) => void };
+type Props = { state: TableState; onPick: (version: number) => void; selectedVersion?: number };
 
-export function TablePicture({ state, onPick }: Props) {
+export function TablePicture({ state, onPick, selectedVersion }: Props) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
 	const live = state.phase === "running" || state.phase === "paused" || state.phase === "failed";
@@ -76,12 +76,12 @@ export function TablePicture({ state, onPick }: Props) {
 					);
 				})}
 			</ol>
-			<Timeline onPick={onPick} state={state} />
+			<Timeline onPick={onPick} selectedVersion={selectedVersion} state={state} />
 		</section>
 	);
 }
 
-function Timeline({ state, onPick }: Props) {
+function Timeline({ state, onPick, selectedVersion }: Props) {
 	const { t } = useMessages(messages);
 	const seats = state.seats.length;
 	const rounds = Array.from({ length: state.rounds }, (_, round) => round);
@@ -93,6 +93,7 @@ function Timeline({ state, onPick }: Props) {
 			return (
 				<button
 					aria-label={t("versionOf", done.version)}
+					aria-pressed={done.version === selectedVersion}
 					className={done.version === state.accepted ? styles.fieldAccepted : styles.fieldWrote}
 					onClick={() => onPick(done.version)}
 					title={`${seat}: ${done.summary}`}

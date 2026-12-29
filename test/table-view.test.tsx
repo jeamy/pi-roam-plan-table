@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
-import { waitFor } from "@testing-library/dom";
+import { componentOf } from "@earendil-works/pi-roam/v1/web";
+import { ModelPicker } from "@earendil-works/pi-roam/v1/web/providers";
+import { fireEvent, waitFor } from "@testing-library/dom";
 import { TableKind, TableView } from "../contract.ts";
 import { NEW_TABLE, reduce } from "../rules.ts";
 import { TablePicture } from "../table-picture.tsx";
@@ -27,6 +29,55 @@ it("offers three agents and three rounds, and starts only with a brief and a mod
 	assert.equal(page.screen.queryByRole("button", { name: "Add agent" }), null);
 	assert.ok(page.screen.getByText("At most 18 turns."));
 	assert.equal((page.screen.getByLabelText("What is to be planned?") as HTMLTextAreaElement).value, "A trip");
+});
+
+it("updates the run budget and changes only the board style", async () => {
+	const page = await componentPage({ as: "editor" });
+	page.show(await page.make(TableKind, { name: "Trip" }), TableView);
+	const rounds = await page.screen.findByLabelText("Rounds");
+	fireEvent.change(rounds, { target: { value: "5" } });
+	await page.screen.findByText("At most 15 turns.");
+	const style = page.screen.getByLabelText("Board style");
+	const board = document.querySelector<HTMLElement>("[data-plan-table]")!;
+	for (const look of ["neon", "flight", "pi"]) {
+		fireEvent.change(style, { target: { value: look } });
+		await waitFor(() => assert.equal(board.dataset.boardLook, look));
+		assert.equal((rounds as HTMLSelectElement).value, "5");
+	}
+	assert.ok((page.screen.getByRole("button", { name: "Move agent 1 earlier" }) as HTMLButtonElement).disabled);
+	assert.ok((page.screen.getByRole("button", { name: "Move agent 3 later" }) as HTMLButtonElement).disabled);
+});
+
+it("moves the chosen models between seats without changing the order of the seat numbers", async () => {
+	const page = await componentPage({
+		components: [
+			componentOf(
+				ModelPicker,
+				({ value, onChange }) => (
+					<select
+						aria-label="Test model"
+						value={value?.model ?? ""}
+						onChange={(event) => {
+							onChange?.({ provider: "demo", model: event.currentTarget.value, thinking: "off" } as ModelChoice);
+						}}
+					>
+						<option value="">None</option>
+						<option value="draft">Draft</option>
+						<option value="review">Review</option>
+					</select>
+				),
+				{ replaces: true },
+			),
+		],
+	});
+	page.show(await page.make(TableKind, { name: "Trip" }), TableView);
+	await page.screen.findByRole("button", { name: "Move agent 1 later" });
+	const model = (at: number) => document.querySelector<HTMLSelectElement>(`[data-seat="${at}"] select`)!;
+	fireEvent.change(model(0), { target: { value: "draft" } });
+	fireEvent.change(model(1), { target: { value: "review" } });
+	await waitFor(() => assert.equal(model(1).value, "review"));
+	await page.user.click(page.screen.getByRole("button", { name: "Move agent 1 later" }));
+	await waitFor(() => assert.deepEqual([model(0).value, model(1).value], ["review", "draft"]));
 });
 
 it("shows a Viewer that the table hasn't started", async () => {
@@ -75,12 +126,15 @@ it("marks only the active seat and opens the version from the turn matrix", asyn
 			onPick={(version) => {
 				picked = version;
 			}}
+			selectedVersion={1}
 			state={state}
 		/>,
 	);
 	await page.screen.findByText("Taking a turn");
 	assert.equal(document.querySelector('[data-seat-tone="active"]')?.getAttribute("data-seat"), "1");
 	assert.equal(document.querySelector('[data-seat-tone="done"]')?.getAttribute("data-seat"), "0");
-	await page.user.click(page.screen.getByRole("button", { name: "Version 1" }));
+	const version = page.screen.getByRole("button", { name: "Version 1" });
+	assert.equal(version.getAttribute("aria-pressed"), "true");
+	await page.user.click(version);
 	assert.equal(picked, 1);
 });

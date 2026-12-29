@@ -11,8 +11,10 @@ In Pi Roam auf der Seite „Plugins“ › „Add plugin“, oder im Terminal:
 pi-roam plugin install git:github.com/jeamy/pi-roam-plan-table
 ```
 
-Mit `@v0.6.0` am Ende bleibt es bei dieser Version. Der Server-Teil eines Plugins läuft mit Zugriff auf alle Daten des
+Mit `@v0.7.0` am Ende bleibt es bei dieser Version. Der Server-Teil eines Plugins läuft mit Zugriff auf alle Daten des
 eigenen Pi: nur installieren, wem man vertraut.
+
+Wähle oben den Tafelstil: Pi-Standard, Neon oder Flight Plan (inspiriert von [Kurowire](https://github.com/pasevin/kurowire)). Vor dem Start verschiebst du das Modell einer Karte mit −1 und +1 in der Zugreihenfolge.
 
 ## Ablauf
 

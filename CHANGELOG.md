@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.0]
+
+- A wired planning board with a brief, round budget and numbered agent cards. Move a model earlier or later in the turn order before starting the run.
+- Pick Pi default, Neon or Flight Plan. The preference is personal and changes only Plan Table. Inspired by [Kurowire](https://github.com/pasevin/kurowire) by Aleksandr Pasevin.
+- The version matrix marks the plan version currently shown, separately from acceptance.
+
 ## [0.6.0]
 
 - Renamed the plugin to **Plan Table** in both languages; the plugin ID and existing plans stay the same.

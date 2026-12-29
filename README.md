@@ -11,8 +11,10 @@ In Pi Roam on the Plugins page › **Add plugin**, or in a terminal:
 pi-roam plugin install git:github.com/jeamy/pi-roam-plan-table
 ```
 
-Add `@v0.6.0` to stay on that version. A plugin's server part runs with access to all data of your Pi: only install what
+Add `@v0.7.0` to stay on that version. A plugin's server part runs with access to all data of your Pi: only install what
 you trust.
+
+Choose a board style at the top: Pi default, Neon or Flight Plan (inspired by [Kurowire](https://github.com/pasevin/kurowire)). Before starting, use −1 and +1 on a card to move its model earlier or later in the turn order.
 
 ## How it works
 

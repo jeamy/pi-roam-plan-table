@@ -40,13 +40,13 @@
 .fieldWrote,
 .fieldAccepted {
 	border-color: var(--accent);
-	background: rgba(68, 147, 248, 0.2);
+	background: color-mix(in srgb, var(--accent) 18%, var(--paper));
 	font-weight: 600;
 	cursor: pointer;
 }
 .fieldAccepted {
 	border-color: var(--good);
-	background: rgba(63, 185, 80, 0.25);
+	background: color-mix(in srgb, var(--good) 20%, var(--paper));
 }
 .fieldNow {
 	border: 2px solid var(--accent);
@@ -61,4 +61,9 @@
 	font-size: 12px;
 	opacity: 0.7;
 	padding: 6px 8px 0;
+}
+
+.timeline button[aria-pressed="true"] {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
 }
