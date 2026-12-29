@@ -24,8 +24,28 @@ function printBoard(board: HTMLElement) {
 		`.${screen.lookBar}, .${screen.live}, .${screen.reseat}, [data-save-as], [data-print-exclude], iframe, object, embed, video, audio`,
 	))
 		node.remove();
+	const plan = printable.querySelector("[data-print-plan]");
+	const activity = printable.querySelector("[data-print-activity]");
 	const brief = printable.querySelector<HTMLDetailsElement>(`.${screen.briefPreview}`);
-	if (brief) brief.open = true;
+	const columns = printable.querySelector(`.${screen.columns}`);
+	const head = printable.querySelector(`.${screen.head}`);
+	// Use ordinary document flow. The reading order is status → plan → agents → brief → activity.
+	if (plan && head) head.after(plan);
+	const titleBlock = plan?.querySelector("h1")?.closest("[data-passage]");
+	const graph = plan?.querySelector("[data-passage='graph']");
+	if (titleBlock && graph) titleBlock.after(graph);
+	if (brief) {
+		const appendix = document.createElement("section");
+		appendix.className = paper.briefAppendix;
+		const heading = document.createElement("h2");
+		heading.textContent = brief.querySelector("summary")?.textContent ?? "";
+		appendix.append(heading);
+		for (const part of [...brief.children]) if (part.tagName !== "SUMMARY") appendix.append(part);
+		brief.remove();
+		printable.append(appendix);
+	}
+	if (activity) printable.append(activity);
+	columns?.remove();
 	for (const button of printable.querySelectorAll("button")) {
 		const cell = button.closest("td");
 		if (cell || button.hasAttribute("data-providers-model-trigger")) {

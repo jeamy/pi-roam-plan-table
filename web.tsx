@@ -76,7 +76,7 @@ function Work({ held, state, table, workspace }: WorkProps & { table: string }) 
 			)}
 			<TablePicture onPick={setPicked} selectedVersion={version} state={state} />
 			<div className={styles.columns}>
-				<section className={styles.panel}>
+				<section className={styles.panel} data-print-plan="">
 					<h2 className={styles.heading}>{t("planPanel")}</h2>
 					{version === 0 ? (
 						<p className={styles.quiet}>{t("noPlan")}</p>
@@ -295,7 +295,7 @@ function Turns({ held, state, onPick }: { held: Held; state: TableState; onPick:
 		));
 	const working = state.phase === "running" || state.phase === "paused" || state.phase === "failed";
 	return (
-		<section className={`${styles.side} ${styles.panel}`}>
+		<section className={`${styles.side} ${styles.panel}`} data-print-activity="">
 			<h2 className={styles.heading}>{t("activityPanel")}</h2>
 			<Live state={state} />
 			{held.can.write !== undefined && <Say held={held} write={held.can.write} />}

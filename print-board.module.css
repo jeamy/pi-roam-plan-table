@@ -2,11 +2,7 @@
 	display: none;
 }
 
-@page plan-table {
-	size: A4;
-	margin: 13mm;
-}
-
+/* Let the print dialog choose paper and margins: a named page can force a blank first sheet. */
 @media print {
 	html:has(body > .printBoard),
 	body:has(> .printBoard) {
@@ -32,19 +28,42 @@
 		--bad: #962530;
 		--muted: #40454b;
 		display: block;
-		page: plan-table;
 		color-scheme: light;
 		color: var(--ink);
 		background: white;
 		width: auto;
 		height: auto;
-		padding: 0;
+		padding: 0 4mm;
 		overflow: visible;
 		container-type: normal;
 		font:
 			11pt / 1.4 system-ui,
 			sans-serif;
 		overflow-wrap: anywhere;
+	}
+	.printBoard > section,
+	.printBoard > header {
+		display: block;
+		margin: 0 0 12pt;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+	}
+	.printBoard > header {
+		border-bottom: 1px solid var(--stroke);
+		padding-bottom: 6pt;
+	}
+	.printBoard > .briefAppendix {
+		border-top: 1px solid var(--stroke);
+		padding-top: 5pt;
+	}
+	.briefAppendix p {
+		white-space: pre-wrap;
+	}
+	.printBoard > section[data-print-activity] {
+		border-top: 1px solid var(--stroke);
+		padding-top: 5pt;
 	}
 	.printBoard :is(header, section, details, ul, ol) {
 		max-width: none;
@@ -67,6 +86,13 @@
 	.printBoard h3 {
 		font-size: 12pt;
 	}
+	.printBoard [data-passage] {
+		display: block;
+		margin: 0;
+	}
+	.printBoard [data-passage] p {
+		margin: 0 0 6pt;
+	}
 	.printBoard p {
 		orphans: 2;
 		widows: 2;
@@ -85,7 +111,7 @@
 		break-inside: avoid;
 	}
 	.printBoard [data-plan-graph] svg {
-		max-height: 220mm;
+		max-height: 150mm;
 	}
 	.printBoard table {
 		width: 100%;

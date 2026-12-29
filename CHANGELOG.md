@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.7.4]
+
+- The PDF starts with table status and the selected plan; agent cards, brief and turn history follow. It respects the print dialog’s paper size rather than forcing a named page, which could create an empty first sheet.
+
 ## [0.7.3]
 
 - **Print / save PDF** lays out the table on pages with selectable text and its diagram, without the Pi sidebar or a raster screenshot.

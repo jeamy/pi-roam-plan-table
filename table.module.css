@@ -562,9 +562,9 @@
 	.table[data-plan-table-print] :is(.head, .setup, .setupLayout, .columns, .side, .crew) {
 		display: block;
 	}
-	.table[data-plan-table-print] :is(.panel, .runBar) {
+	.table[data-plan-table-print] .runBar {
 		background: transparent;
-		padding: 8px;
+		padding: 0;
 		margin-bottom: 12px;
 	}
 	.table[data-plan-table-print] :is(.head, .side) > * + * {

@@ -9,6 +9,7 @@ import { fireEvent, waitFor } from "@testing-library/dom";
 import { TableKind, TableView } from "../contract.ts";
 import { RoundControls } from "../round-controls.tsx";
 import { NEW_TABLE, reduce } from "../rules.ts";
+import styles from "../table.module.css";
 import { TablePicture } from "../table-picture.tsx";
 
 it("offers three agents and three rounds, and starts only with a brief and a model for each", async () => {
@@ -215,6 +216,28 @@ it("prints only a temporary paper layout, not the live app", async () => {
 	const page = await componentPage({ as: "viewer" });
 	page.show(await page.make(TableKind, { name: "Trip" }), TableView);
 	const print = await page.screen.findByRole("button", { name: "Print / save PDF" });
+	const board = print.closest<HTMLElement>("[data-plan-table]")!;
+	const header = document.createElement("header");
+	header.className = styles.head;
+	header.textContent = "Table status";
+	const brief = document.createElement("details");
+	brief.className = styles.briefPreview;
+	const heading = document.createElement("summary");
+	heading.textContent = "Brief appendix";
+	const briefText = document.createElement("p");
+	briefText.textContent = "A long planning brief. ".repeat(200);
+	brief.append(heading, briefText);
+	header.append(brief);
+	const columns = document.createElement("div");
+	columns.className = styles.columns;
+	const plan = document.createElement("section");
+	plan.dataset.printPlan = "";
+	plan.textContent = "Plan content";
+	const history = document.createElement("section");
+	history.dataset.printActivity = "";
+	history.textContent = "Turn history";
+	columns.append(plan, history);
+	board.append(header, columns);
 	const normalPrint = window.print;
 	let copy: HTMLElement | null = null;
 	window.print = () => {
@@ -227,6 +250,12 @@ it("prints only a temporary paper layout, not the live app", async () => {
 		assert.equal(getComputedStyle(paper).display, "none", "not visible in the interactive page");
 		assert.ok(paper.textContent?.includes("The table hasn't started yet."));
 		assert.equal(paper.querySelectorAll("button").length, 0);
+		assert.deepEqual(
+			[...paper.children].slice(-4).map((child) => child.textContent?.slice(0, 14)),
+			["Table status", "Plan content", "Brief appendix", "Turn history"],
+		);
+		assert.ok(paper.textContent?.includes(briefText.textContent));
+		assert.ok(header.contains(brief), "the live planning brief stays in its original place");
 		window.dispatchEvent(new Event("afterprint"));
 		assert.equal(document.querySelector("[data-plan-table-print]"), null);
 		assert.ok(print.isConnected, "the original table stays open");
